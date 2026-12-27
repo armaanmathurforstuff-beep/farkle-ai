@@ -118,6 +118,37 @@ body{background:#eaf2f8;color:#26384b;font-family:Nunito,'Baloo 2',system-ui,san
 @media(prefers-reduced-motion:reduce){
  #miniGame *,#miniGame *:before,#miniGame *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* Distinct visual identity for each game while keeping one familiar control system */
+#miniGame .mini-wrap:before{content:"";display:block;height:5px;position:absolute;top:0;left:0;right:0;background:var(--game-accent,#3c83b4)}
+#miniGame .mini-top h2{color:var(--game-deep,#294d68)}
+#miniGame .mini-info{border-left:4px solid var(--game-accent,#3c83b4)}
+#miniGame .mini-btn{background:var(--game-accent,#347eaf);box-shadow:0 4px 0 var(--game-deep,#1c4c70)}
+#miniGame .mini-btn:active{box-shadow:0 2px 0 var(--game-deep,#1c4c70)}
+#miniGame .player-pill{border-color:color-mix(in srgb,var(--game-accent,#3c83b4) 18%,white);background:color-mix(in srgb,var(--game-accent,#3c83b4) 8%,white)}
+.mini-game-fruits{--game-accent:#e68b35;--game-deep:#a95720}
+.mini-game-row{--game-accent:#7957c8;--game-deep:#49318c}
+.mini-game-reflex{--game-accent:#22a76a;--game-deep:#12643e}
+.mini-game-goose{--game-accent:#239ca6;--game-deep:#17636c}
+.mini-game-memory{--game-accent:#8b67c7;--game-deep:#553d88}
+.mini-game-number{--game-accent:#3479ce;--game-deep:#214d8b}
+.mini-game-tap{--game-accent:#e9a52d;--game-deep:#99651a}
+.mini-game-quiz{--game-accent:#7957c8;--game-deep:#49318c}
+.mini-game-potato{--game-accent:#e07836;--game-deep:#93431f}
+.mini-game-emoji{--game-accent:#d94b9e;--game-deep:#8e2c68}
+.mini-game-dice{--game-accent:#287fba;--game-deep:#1b4f78}
+.mini-game-target{--game-accent:#d5a12d;--game-deep:#87621b}
+.mini-game-uno{--game-accent:#d83e4d;--game-deep:#8e2630}
+.mini-game-deal{--game-accent:#319c70;--game-deep:#1c6348}
+.mini-game-chess{--game-accent:#a8784f;--game-deep:#60432e}
+.mini-game-battleship{--game-accent:#2588b8;--game-deep:#16536f}
+.mini-game-farkle{--game-accent:#10b9db;--game-deep:#08718c}
+.mini-game-chess .mini-info,.mini-game-battleship .mini-info{background:#edf5f9}
+.mini-game-uno .mini-info{background:#fff3f3}
+.mini-game-potato .mini-info{background:#fff6ed}
+.mini-game-target .mini-info{background:#fff9e9}
+.mini-game-emoji .mini-info{background:#fff2fa}
+@media(max-width:520px){#miniGame .mini-wrap:before{height:4px}}
 </style>
 </head>
 <body><main class="app">
