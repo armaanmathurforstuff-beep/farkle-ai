@@ -186,7 +186,7 @@ function showGameDetails(id){
  target:'Take turns drawing numbers and choose HIT or STAY. Get closest to 21 without going over.',
  uno:'Match the top card by color or number. Play action cards to skip, reverse, or make the next player draw. If you cannot play, draw a card. Call UNO when you have one card. First to empty their hand wins. In 2-player mode, you play against AI.',
  deal:'Start with five cards. On your turn, draw two and play up to three cards as money, property, or actions. Collect three complete property sets to win. Use rent and steal actions to disrupt opponents.',
- chess:'Take turns moving your pieces across the board. Protect your king and try to trap the opposing king. This version is still being rebuilt and does not yet enforce every official chess rule.',
+ chess:'Play full chess against the computer or pass-and-play with a friend. Moves follow legal chess rules, including check, checkmate, castling, en passant, and pawn promotion. Choose a piece, then a highlighted legal destination. In solo mode you play White and the computer plays Black.',
  battleship:'Your fleet is hidden on a 10×10 grid. Tap squares on the enemy grid to fire. Red marks a hit and blue marks a miss. Sink all 17 ship spaces before the computer sinks yours.'
  };
  $('modalTitle').textContent=title;$('modalText').textContent=g.desc+'\n\nHOW TO PLAY\n'+how[id];$('modalOk').textContent='PLAY';$('modal').classList.add('show');$('modalOk').onclick=()=>{$('modal').classList.remove('show');$('modalOk').textContent='CONTINUE';if(id==='farkle')screen('intro');else launchMini(id)};
