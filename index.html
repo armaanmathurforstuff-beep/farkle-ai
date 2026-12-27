@@ -137,6 +137,7 @@ body{background:#eaf2f8;color:#26384b;font-family:Nunito,'Baloo 2',system-ui,san
 .mini-game-farkle #miniBody{padding-top:0}
 .mini-game-chess #miniBody,.mini-game-battleship #miniBody{overflow-x:auto}
 .mini-game-reflex .reflex-pad{cursor:pointer}
+.mini-game-checkers #miniBody{overflow-x:auto}.checkers-board{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));width:min(100%,520px);margin:12px auto;border:7px solid #34465b;border-radius:12px;overflow:hidden;box-shadow:0 7px 0 #9ab8c8}.checkers-square{aspect-ratio:1;border:0;border-radius:0;display:grid;place-items:center;padding:3px;min-width:0}.checkers-square.light{background:#f1e6d2}.checkers-square.dark{background:#66849a}.checkers-square.selected{outline:4px solid #ffca35;outline-offset:-4px}.checkers-square.target{background:#b4d77a}.checker-piece{width:78%;height:78%;border-radius:50%;display:grid;place-items:center;font-size:clamp(12px,3vw,22px);font-weight:1000;box-shadow:inset 0 3px 3px #ffffff66,0 4px 0 #24394b66}.checker-piece.red{background:linear-gradient(#ff8178,#c82d38);color:white}.checker-piece.black{background:linear-gradient(#4b5565,#1e2938);color:#fff}.checker-piece.king:after{content:'♛';font-size:clamp(12px,3vw,22px);color:#ffe08a}.checkers-legend{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;font-weight:900;color:#4b6073}
 @media(max-width:520px){
  #miniGame{padding:8px 7px 24px}
  #miniGame .mini-wrap{margin:4px auto;border-radius:19px;padding:12px 10px}
@@ -251,7 +252,8 @@ const gameLibrary=[
  {id:'uno',name:'UNO',art:'🃏',players:[2,3,4],live:true,desc:'Match colors and numbers. 2-player includes an AI opponent.'},
  {id:'deal',name:'MONOPOLY DEAL',art:'🏦',players:[1,2,3,4],live:true,desc:'Collect property sets and use action cards to get rich.'},
  {id:'chess',name:'CHESS',art:'♟️',players:[1,2],live:true,desc:'Classic strategy chess · Play against computer or a friend.'},
- {id:'battleship',name:'BATTLESHIP',art:'🚢',players:[1,2],live:true,desc:'Sink the hidden fleet · Play against computer or a friend.'}
+ {id:'battleship',name:'BATTLESHIP',art:'🚢',players:[1,2],live:true,desc:'Sink the hidden fleet · Play against computer or a friend.'},
+ {id:'checkers',name:'CHECKERS',art:'🔴⚫',players:[1,2],live:true,desc:'Classic draughts · Play against AI or pass-and-play.'}
 ];
 function renderCatalog(){
  const title=mode===1?'1 PLAYER GAMES':mode+' PLAYER GAMES';
@@ -306,9 +308,9 @@ function showGameDetails(id){
 }
 function launchMini(id){
  mini={id,turn:0,scores:Array.from({length:(mode===1&&['row','quiz','potato','emoji','dice','target','uno','deal'].includes(id))?2:mode},()=>0),players:(mode===1&&['row','quiz','potato','emoji','dice','target','uno','deal'].includes(id))?2:mode,board:[],over:false,humanPlayers:mode};$('miniGame').className='screen active mini-game mini-game-'+id;
- const names={chess:'CHESS',battleship:'BATTLESHIP',uno:'UNO',deal:'MONOPOLY DEAL',fruits:'5 FRUITS',row:'5 IN A ROW',reflex:'REFLEX RACE',goose:'GOOSE',memory:'MEMORY MATCH',number:'NUMBER RUSH',tap:'TAP BLITZ',quiz:'PARTY QUIZ',potato:'HOT POTATO',emoji:'EMOJI SHOWDOWN',dice:'DICE DASH',target:'TARGET 21'};
+ const names={chess:'CHESS',battleship:'BATTLESHIP',checkers:'CHECKERS',uno:'UNO',deal:'MONOPOLY DEAL',fruits:'5 FRUITS',row:'5 IN A ROW',reflex:'REFLEX RACE',goose:'GOOSE',memory:'MEMORY MATCH',number:'NUMBER RUSH',tap:'TAP BLITZ',quiz:'PARTY QUIZ',potato:'HOT POTATO',emoji:'EMOJI SHOWDOWN',dice:'DICE DASH',target:'TARGET 21'};
  $('miniTitle').textContent=names[id];screen('miniGame');
- if(id==='chess')initChess();if(id==='battleship')initBattleship();if(id==='uno')initUno();if(id==='deal')initDeal();if(id==='fruits')initFruits();if(id==='row')initRow();if(id==='reflex')initReflex();if(id==='goose')initGoose();if(id==='memory')initMemory();if(id==='number')initNumber();if(id==='tap')initTap();if(id==='quiz')initQuiz();if(id==='potato')initPotato();if(id==='emoji')initEmoji();if(id==='dice')initDiceDash();if(id==='target')initTarget21();
+ if(id==='chess')initChess();if(id==='battleship')initBattleship();if(id==='checkers')initCheckers();if(id==='uno')initUno();if(id==='deal')initDeal();if(id==='fruits')initFruits();if(id==='row')initRow();if(id==='reflex')initReflex();if(id==='goose')initGoose();if(id==='memory')initMemory();if(id==='number')initNumber();if(id==='tap')initTap();if(id==='quiz')initQuiz();if(id==='potato')initPotato();if(id==='emoji')initEmoji();if(id==='dice')initDiceDash();if(id==='target')initTarget21();
 }
 function miniInfo(t){$('miniInfo').textContent=t}
 function pipDie(v){return '<span class="real-die" data-v="'+v+'">'+Array.from({length:9},(_,i)=>'<i class="pip pip-'+(i+1)+'"></i>').join('')+'</span>'}
@@ -487,11 +489,103 @@ function battleshipFinish(winner){mini.over=true;miniInfo(winner===0?'YOU SANK T
 function drawBattleship(){let p=mini.turn,shots=mini.shots[p],hits=shots.filter(x=>mini.fleets[1-p].includes(x)).length;miniInfo((p===0?'Your turn':mini.humanPlayers===1?'🤖 Computer thinking…':'Player 2 turn')+' · Hits '+hits+'/17');$('miniBody').innerHTML='<div class="board-grid" style="grid-template-columns:repeat(10,1fr)">'+Array.from({length:100},(_,i)=>'<button class="board-cell '+(shots.includes(i)?mini.fleets[1-p].includes(i)?'hit':'miss':'light')+'" data-bshot="'+i+'" '+(mini.over||mini.humanPlayers===1&&p===1?'disabled':'')+'>'+(shots.includes(i)?mini.fleets[1-p].includes(i)?'✹':'•':'')+'</button>').join('')+'</div><p class="board-note">Red = hit · Blue = miss · Sink all 17 ship spaces to win.</p>';$('miniBody').querySelectorAll('[data-bshot]').forEach(b=>b.onclick=()=>{if(mini.over||mini.humanPlayers===1&&mini.turn!==0)return;let n=+b.dataset.bshot;if(shots.includes(n))return;shots.push(n);if(mini.fleets[1-p].every(x=>shots.includes(x))){battleshipFinish(p);return}mini.turn=1-p;drawBattleship();if(mini.humanPlayers===1)setTimeout(battleshipAI,650)});$('miniActions').innerHTML=mini.humanPlayers===1?'<span class="player-pill">🤖 Computer fleet is hidden</span>':'<span class="player-pill">Pass device · Player '+(p+1)+'</span>'}
 function battleshipAI(){if(mini.turn!==1||mini.humanPlayers!==1||mini.over)return;let options=Array.from({length:100},(_,i)=>i).filter(i=>!mini.shots[1].includes(i));if(!options.length)return;let n=options[Math.floor(Math.random()*options.length)];mini.shots[1].push(n);if(mini.fleets[0].every(x=>mini.shots[1].includes(x))){battleshipFinish(1);return}mini.turn=0;drawBattleship()}
 
+
+function checkersClone(b){return b.map(row=>row.map(p=>p?{p:p.p,k:p.k}:null))}
+function checkersMoves(board,player){
+ const captures=[],steps=[];
+ const dirsFor=p=>p.k?[-1,1]:(p.p===1?[-1]:[1]);
+ for(let y=0;y<8;y++)for(let x=0;x<8;x++){
+  const piece=board[y][x];if(!piece||piece.p!==player)continue;
+  for(const dy of dirsFor(piece))for(const dx of [-1,1]){
+   const ny=y+dy,nx=x+dx;
+   if(ny<0||ny>7||nx<0||nx>7)continue;
+   if(board[ny][nx]&&board[ny][nx].p!==player){
+    const ty=y+dy*2,tx=x+dx*2;
+    if(ty<0||ty>7||tx<0||tx>7||board[ty][tx])continue;
+    captures.push({from:[y,x],path:[[ty,tx]],capture:[ny,nx]});
+   }else if(!board[ny][nx])steps.push({from:[y,x],path:[[ny,nx]],capture:null});
+  }
+ }
+ if(captures.length){
+  const expand=(b,m)=>{
+   const [fy,fx]=m.from,[cy,cx]=m.capture,[ty,tx]=m.path[m.path.length-1];
+   const next=checkersClone(b),piece=next[fy][fx];next[fy][fx]=null;next[cy][cx]=null;
+   next[ty][tx]={p:piece.p,k:piece.k||(piece.p===1&&ty===0)||(piece.p===2&&ty===7)};
+   const more=[];
+   for(const dy of dirsFor(next[ty][tx]))for(const dx of [-1,1]){
+    const ey=ty+dy,ex=tx+dx,ly=ty+2*dy,lx=tx+2*dx;
+    if(ey>=0&&ey<8&&ex>=0&&ex<8&&ly>=0&&ly<8&&lx>=0&&lx<8&&next[ey][ex]&&next[ey][ex].p!==player&&!next[ly][lx])more.push({from:[ty,tx],path:[[ly,lx]],capture:[ey,ex]});
+   }
+   if(!more.length)return [m];
+   return more.flatMap(n=>expand(next,{from:m.from,path:m.path.concat(n.path),capture:n.capture}));
+  };
+  return captures.flatMap(m=>expand(board,m));
+ }
+ return steps;
+}
+function initCheckers(){
+ const b=Array.from({length:8},()=>Array(8).fill(null));
+ for(let y=0;y<3;y++)for(let x=0;x<8;x++)if((x+y)%2===1)b[y][x]={p:2,k:false};
+ for(let y=5;y<8;y++)for(let x=0;x<8;x++)if((x+y)%2===1)b[y][x]={p:1,k:false};
+ mini.checkers={board:b,turn:1,selected:null,moves:[],over:false};
+ drawCheckers();
+}
+function drawCheckers(){
+ const g=mini.checkers;if(!g)return;
+ const legal=checkersMoves(g.board,g.turn);
+ const myCount=g.board.flat().filter(p=>p&&p.p===g.turn).length;
+ const oppCount=g.board.flat().filter(p=>p&&p.p!==g.turn).length;
+ if(!myCount||!legal.length){g.over=true;miniInfo((g.turn===1?'Black':'Red')+' wins!');}
+ else miniInfo((g.turn===1?'🔴 RED':'⚫ BLACK')+' TO MOVE · '+(g.turn===1&&mini.humanPlayers===1?'YOUR TURN':mini.humanPlayers===1?'🤖 COMPUTER TURN': 'PASS DEVICE')+' · Captures are mandatory');
+ const dests=g.moves.map(m=>m.path[m.path.length-1].join(','));
+ $('miniBody').innerHTML='<div class="checkers-legend"><span>🔴 Red</span><span>⚫ Black</span><span>♛ King</span></div><div class="checkers-board">'+g.board.map((row,y)=>row.map((p,x)=>{
+  const dark=(x+y)%2===1,sel=g.selected&&g.selected[0]===y&&g.selected[1]===x,target=dests.includes(y+','+x);
+  return '<button class="checkers-square '+(dark?'dark':'light')+(sel?' selected':'')+(target?' target':'')+'" data-csq="'+y+','+x+'" '+(!dark||g.over||mini.humanPlayers===1&&g.turn===2?'disabled':'')+'>'+(p?'<span class="checker-piece '+(p.p===1?'red':'black')+(p.k?' king':'')+'">'+(p.k?'♛':'')+'</span>':target?'•':'')+'</button>';
+ }).join('')).join('')+'</div><p class="board-note">Move diagonally on dark squares. Jump opposing pieces to capture; reach the far edge to become a king.</p>';
+ $('miniBody').querySelectorAll('[data-csq]').forEach(b=>b.onclick=()=>checkersTap(b.dataset.csq.split(',').map(Number)));
+ $('miniActions').innerHTML='<span class="player-pill">Red: '+g.board.flat().filter(p=>p&&p.p===1).length+'</span><span class="player-pill">Black: '+g.board.flat().filter(p=>p&&p.p===2).length+'</span><button class="mini-btn" id="checkersReset">NEW GAME</button>';
+ $('checkersReset').onclick=initCheckers;
+}
+function checkersTap(pos){
+ const g=mini.checkers;if(g.over||mini.humanPlayers===1&&g.turn===2)return;
+ const [y,x]=pos,piece=g.board[y][x];
+ if(g.selected){
+  const chosen=g.moves.find(m=>m.from[0]===g.selected[0]&&m.from[1]===g.selected[1]&&m.path[m.path.length-1][0]===y&&m.path[m.path.length-1][1]===x);
+  if(chosen){checkersApply(chosen);return;}
+ }
+ if(piece&&piece.p===g.turn){g.selected=pos;g.moves=checkersMoves(g.board,g.turn).filter(m=>m.from[0]===y&&m.from[1]===x);}
+ else {g.selected=null;g.moves=[];}
+ drawCheckers();
+}
+function checkersApply(m){
+ const g=mini.checkers;let [y,x]=m.from,p=g.board[y][x];g.board[y][x]=null;
+ for(const [ty,tx] of m.path){
+  if(Math.abs(ty-y)===2){const cy=(ty+y)/2,cx=(tx+x)/2;g.board[cy][cx]=null;}
+  y=ty;x=tx;
+ }
+ if((p.p===1&&y===0)||(p.p===2&&y===7))p.k=true;
+ g.board[y][x]=p;g.turn=3-g.turn;g.selected=null;g.moves=[];drawCheckers();
+ if(!g.over&&mini.humanPlayers===1&&g.turn===2)setTimeout(checkersAI,550);
+}
+function checkersAI(){
+ const g=mini.checkers;if(!g||g.over||g.turn!==2)return;
+ const moves=checkersMoves(g.board,2);if(!moves.length){g.over=true;drawCheckers();return;}
+ const ranked=moves.map(m=>{
+  const b=checkersClone(g.board);let [y,x]=m.from,p=b[y][x];b[y][x]=null;
+  for(const [ty,tx] of m.path){if(Math.abs(ty-y)===2)b[(ty+y)/2][(tx+x)/2]=null;y=ty;x=tx;}
+  if(y===7)p.k=true;b[y][x]=p;
+  const material=b.flat().reduce((n,q)=>n+(q?(q.p===2?1:-1)*(q.k?1.7:1):0),0);
+  const exposure=checkersMoves(b,1).filter(z=>z.capture).length;
+  return {m,score:m.path.length*4+(p.k?2:0)+material-exposure*.25+Math.random()*.2};
+ }).sort((a,b)=>b.score-a.score);
+ checkersApply(ranked[0].m);
+}
+
 // Search landing pages can deep-link directly into the selected game.
 (function(){
  const params=new URLSearchParams(window.location.search);
  const requested=params.get('game');
- const supported=new Set(['farkle','fruits','row','reflex','goose','memory','number','tap','quiz','potato','emoji','dice','target','uno','deal','chess','battleship']);
+ const supported=new Set(['checkers','farkle','fruits','row','reflex','goose','memory','number','tap','quiz','potato','emoji','dice','target','uno','deal','chess','battleship']);
  if(requested&&supported.has(requested)){
    mode=1;
    if(requested==='farkle') screen('intro');
