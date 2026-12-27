@@ -55,7 +55,7 @@
 .player-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
 .player-pill{border-radius:18px;background:#edf5f9;padding:8px 12px;font-weight:1000;color:#496b80}
 @media(max-width:420px){.mini-wrap{padding:12px}.fruit-grid{gap:5px}.goose-board{gap:4px}.goose-space{font-size:16px}}
-.uno-card{border:0;border-radius:12px;min-width:52px;min-height:78px;padding:8px 10px;color:white;font-weight:1000;font-size:15px;box-shadow:0 4px 0 #17263855;margin:4px}.uno-card.red{background:linear-gradient(145deg,#ff7777,#c91e36)}.uno-card.yellow{background:linear-gradient(145deg,#ffe77b,#d99a00);color:#332500}.uno-card.green{background:linear-gradient(145deg,#73d98b,#16834c)}.uno-card.blue{background:linear-gradient(145deg,#72c9ff,#1760c4)}.uno-card.wild{background:conic-gradient(#e84b56 0 25%,#f4d64b 0 50%,#39b96c 0 75%,#347ee5 0)}.uno-card:disabled{opacity:.45;transform:scale(.94)}</style>
+.uno-card{border:0;border-radius:12px;min-width:52px;min-height:78px;padding:8px 10px;color:white;font-weight:1000;font-size:15px;box-shadow:0 4px 0 #17263855;margin:4px}.uno-card.red{background:linear-gradient(145deg,#ff7777,#c91e36)}.uno-card.yellow{background:linear-gradient(145deg,#ffe77b,#d99a00);color:#332500}.uno-card.green{background:linear-gradient(145deg,#73d98b,#16834c)}.uno-card.blue{background:linear-gradient(145deg,#72c9ff,#1760c4)}.uno-card.wild{background:conic-gradient(#e84b56 0 25%,#f4d64b 0 50%,#39b96c 0 75%,#347ee5 0)}.uno-card:disabled{opacity:.45;transform:scale(.94)}#modalText{white-space:pre-line}</style>
 </head>
 <body><main class="app">
 <header class="topbar"><div class="brand"><div class="brandmark"><span>AXR</span></div><span>AXR PLAY</span></div><div class="top-actions"><button class="remove" id="removeAds" title="Ad-free experience">✦ PLAY PREMIUM</button><button class="round-btn" id="settingsTop" aria-label="Settings">⚙</button></div></header>
@@ -170,7 +170,7 @@ function showGameDetails(id){
  uno:'Match the top card by color or number. Play action cards to skip, reverse, or make the next player draw. If you cannot play, draw a card. Call UNO when you have one card. First to empty their hand wins. In 2-player mode, you play against AI.',
  deal:'Start with five cards. On your turn, draw two and play up to three cards as money, property, or actions. Collect three complete property sets to win. Use rent and steal actions to disrupt opponents.'
  };
- $('modalTitle').textContent=title;$('modalText').textContent=g.desc+'\\n\\nHOW TO PLAY\\n'+how[id];$('modalOk').textContent='PLAY';$('modal').classList.add('show');$('modalOk').onclick=()=>{$('modal').classList.remove('show');$('modalOk').textContent='CONTINUE';if(id==='farkle')screen('intro');else launchMini(id)};
+ $('modalTitle').textContent=title;$('modalText').textContent=g.desc+'\n\nHOW TO PLAY\n'+how[id];$('modalOk').textContent='PLAY';$('modal').classList.add('show');$('modalOk').onclick=()=>{$('modal').classList.remove('show');$('modalOk').textContent='CONTINUE';if(id==='farkle')screen('intro');else launchMini(id)};
 }
 function launchMini(id){
  mini={id,turn:0,scores:Array.from({length:mode},()=>0),players:mode,board:[],over:false};
