@@ -486,6 +486,18 @@ function initBattleship(){mini.humanPlayers=mode===1?1:2;mini.players=2;mini.tur
 function battleshipFinish(winner){mini.over=true;miniInfo(winner===0?'YOU SANK THE FLEET! YOU WIN!':mini.humanPlayers===1?'THE COMPUTER SANK YOUR FLEET!':'PLAYER 2 SANK THE FLEET!');$('miniBody').innerHTML='<div class="reflex-pad">'+(winner===0?'🏆 YOU WIN! 🚢':mini.humanPlayers===1?'🤖 COMPUTER WINS!':'🏆 PLAYER 2 WINS!')+'</div>';$('miniActions').innerHTML='<button class="mini-btn" id="battleAgain">PLAY AGAIN</button>';$('battleAgain').onclick=initBattleship}
 function drawBattleship(){let p=mini.turn,shots=mini.shots[p],hits=shots.filter(x=>mini.fleets[1-p].includes(x)).length;miniInfo((p===0?'Your turn':mini.humanPlayers===1?'🤖 Computer thinking…':'Player 2 turn')+' · Hits '+hits+'/17');$('miniBody').innerHTML='<div class="board-grid" style="grid-template-columns:repeat(10,1fr)">'+Array.from({length:100},(_,i)=>'<button class="board-cell '+(shots.includes(i)?mini.fleets[1-p].includes(i)?'hit':'miss':'light')+'" data-bshot="'+i+'" '+(mini.over||mini.humanPlayers===1&&p===1?'disabled':'')+'>'+(shots.includes(i)?mini.fleets[1-p].includes(i)?'✹':'•':'')+'</button>').join('')+'</div><p class="board-note">Red = hit · Blue = miss · Sink all 17 ship spaces to win.</p>';$('miniBody').querySelectorAll('[data-bshot]').forEach(b=>b.onclick=()=>{if(mini.over||mini.humanPlayers===1&&mini.turn!==0)return;let n=+b.dataset.bshot;if(shots.includes(n))return;shots.push(n);if(mini.fleets[1-p].every(x=>shots.includes(x))){battleshipFinish(p);return}mini.turn=1-p;drawBattleship();if(mini.humanPlayers===1)setTimeout(battleshipAI,650)});$('miniActions').innerHTML=mini.humanPlayers===1?'<span class="player-pill">🤖 Computer fleet is hidden</span>':'<span class="player-pill">Pass device · Player '+(p+1)+'</span>'}
 function battleshipAI(){if(mini.turn!==1||mini.humanPlayers!==1||mini.over)return;let options=Array.from({length:100},(_,i)=>i).filter(i=>!mini.shots[1].includes(i));if(!options.length)return;let n=options[Math.floor(Math.random()*options.length)];mini.shots[1].push(n);if(mini.fleets[0].every(x=>mini.shots[1].includes(x))){battleshipFinish(1);return}mini.turn=0;drawBattleship()}
+
+// Search landing pages can deep-link directly into the selected game.
+(function(){
+ const params=new URLSearchParams(window.location.search);
+ const requested=params.get('game');
+ const supported=new Set(['farkle','fruits','row','reflex','goose','memory','number','tap','quiz','potato','emoji','dice','target','uno','deal','chess','battleship']);
+ if(requested&&supported.has(requested)){
+   mode=1;
+   if(requested==='farkle') screen('intro');
+   else launchMini(requested);
+ }
+})();
 </script><section class="seo-directory" aria-labelledby="seo-title">
   <h1 id="seo-title">AXR PLAY — Free Online Games</h1>
   <p>Welcome to AXR PLAY, a free collection of fun browser games. Play online without installing an app. Choose a solo game and challenge the computer, or pass the device to friends for local multiplayer.</p>
