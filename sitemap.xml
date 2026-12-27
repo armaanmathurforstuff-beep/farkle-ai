@@ -1,8 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://axrplay.pages.dev/</loc>
-    <changefreq>weekly</changefreq>
-    <priority>1.0</priority>
-  </url>
+  <url><loc>https://axrplay.pages.dev/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/farkle/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/fruits/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/row/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/reflex/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/goose/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/memory/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/number/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/tap/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/quiz/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/potato/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/emoji/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/dice/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/target/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/uno/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/deal/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/chess/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://axrplay.pages.dev/games/battleship/</loc><lastmod>2026-12-27</lastmod></url>
 </urlset>
