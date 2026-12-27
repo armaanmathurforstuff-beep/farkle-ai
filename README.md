@@ -2,6 +2,10 @@
 
 A responsive, browser-based Farkle dice game with local multiplayer and AI opponents.
 
+## Live game
+
+Play at **https://axrplay.pages.dev**.
+
 ## Play locally
 
 Open `index.html` in a modern browser. No build step or dependencies are required.
@@ -13,9 +17,9 @@ Open `index.html` in a modern browser. No build step or dependencies are require
 - Cautious, balanced, bold, and expert AI styles
 - 5,000, 10,000, or 15,000-point target games
 
-## Deploy to Cloudflare Pages
+## Hosting
 
-Create a Pages project connected to this GitHub repository (`armaanmathurforstuff-beep/farkle-ai`). Use the `main` branch, leave the build command blank, and set the build output directory to `/`.
+This repository is connected to Cloudflare Pages. The production build uses the `main` branch, no build command, and the repository root as its output directory.
 
 ## Notes
 
