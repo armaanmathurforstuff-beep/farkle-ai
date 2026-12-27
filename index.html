@@ -108,13 +108,13 @@ $('restore').onclick=()=>{['vibration','sound','leftBlue'].forEach(id=>$(id).che
 // AXR PLAY game library: each title appears only in player counts it supports.
 const gameLibrary=[
  {id:'farkle',name:'FARKLE AI',art:'🎲',players:[1,2,3,4],live:true,desc:'Dice strategy · Solo vs AI or local multiplayer'},
- {id:'fruits',name:'5 FRUITS',art:'🍎🍌',players:[1,2,3,4],live:true,desc:'Fruit matching · solo or pass-and-play'},
- {id:'row',name:'5 IN A ROW',art:'🔴🔵',players:[1,2,3,4],live:true,desc:'Five-in-a-row · solo practice or 2-player'},
+ {id:'fruits',name:'5 FRUITS',art:'🍎🍌',players:[1],live:true,desc:'Fruit matching · solo or pass-and-play'},
+ {id:'row',name:'5 IN A ROW',art:'🔴🔵',players:[1,2],live:true,desc:'Five-in-a-row · solo practice or 2-player'},
  {id:'reflex',name:'REFLEX RACE',art:'🏁',players:[1,2,3,4],live:true,desc:'Reaction test · solo or up to 4 players'},
  {id:'goose',name:'GOOSE',art:'🪿',players:[1,2,3,4],live:true,desc:'Board race · solo vs computer or party'},
- {id:'memory',name:'MEMORY MATCH',art:'🧠',players:[1,2,3,4],live:true,desc:'Find matching pairs · beat your best'},
- {id:'number',name:'NUMBER RUSH',art:'🔢',players:[1,2,3,4],live:true,desc:'Fast number challenge · take turns'},
- {id:'tap',name:'TAP BLITZ',art:'⚡',players:[1,2,3,4],live:true,desc:'Quick-fire tapping · solo or party'}
+ {id:'memory',name:'MEMORY MATCH',art:'🧠',players:[1],live:true,desc:'Find matching pairs · beat your best'},
+ {id:'number',name:'NUMBER RUSH',art:'🔢',players:[1],live:true,desc:'Fast number challenge · take turns'},
+ {id:'tap',name:'TAP BLITZ',art:'⚡',players:[1],live:true,desc:'Quick-fire tapping · solo or party'}
 ];
 function renderCatalog(){
  const title=mode===1?'1 PLAYER GAMES':mode+' PLAYER GAMES';
