@@ -492,36 +492,38 @@ function battleshipAI(){if(mini.turn!==1||mini.humanPlayers!==1||mini.over)retur
 
 function checkersClone(b){return b.map(row=>row.map(p=>p?{p:p.p,k:p.k}:null))}
 function checkersMoves(board,player){
- const captures=[],steps=[];
- const dirsFor=p=>p.k?[-1,1]:(p.p===1?[-1]:[1]);
+ const steps=[],captures=[];
+ const directions=piece=>piece.k?[-1,1]:(piece.p===1?[-1]:[1]);
  for(let y=0;y<8;y++)for(let x=0;x<8;x++){
   const piece=board[y][x];if(!piece||piece.p!==player)continue;
-  for(const dy of dirsFor(piece))for(const dx of [-1,1]){
-   const ny=y+dy,nx=x+dx;
-   if(ny<0||ny>7||nx<0||nx>7)continue;
+  for(const dy of directions(piece))for(const dx of [-1,1]){
+   const ny=y+dy,nx=x+dx;if(ny<0||ny>7||nx<0||nx>7)continue;
    if(board[ny][nx]&&board[ny][nx].p!==player){
-    const ty=y+dy*2,tx=x+dx*2;
+    const ty=y+2*dy,tx=x+2*dx;
     if(ty<0||ty>7||tx<0||tx>7||board[ty][tx])continue;
-    captures.push({from:[y,x],path:[[ty,tx]],capture:[ny,nx]});
-   }else if(!board[ny][nx])steps.push({from:[y,x],path:[[ny,nx]],capture:null});
+    const walk=(b,from,pos,path)=>{
+     const [cy,cx]=pos,pc=b[cy][cx],options=[];
+     for(const ddy of directions(pc))for(const ddx of [-1,1]){
+      const ey=cy+ddy,ex=cx+ddx,ly=cy+2*ddy,lx=cx+2*ddx;
+      if(ey>=0&&ey<8&&ex>=0&&ex<8&&ly>=0&&ly<8&&lx>=0&&lx<8&&b[ey][ex]&&b[ey][ex].p!==player&&!b[ly][lx])options.push({ey,ex,ly,lx});
+     }
+     if(!options.length)return [{from,path}];
+     return options.flatMap(o=>{
+      const next=checkersClone(b);next[cy][cx]=null;next[o.ey][o.ex]=null;
+      const crowned=pc.k||(pc.p===1&&o.ly===0)||(pc.p===2&&o.ly===7);
+      next[o.ly][o.lx]={p:pc.p,k:crowned};
+      if(crowned&&!pc.k)return [{from,path:path.concat([[o.ly,o.lx]])}];
+      return walk(next,from,[o.ly,o.lx],path.concat([[o.ly,o.lx]]));
+     });
+    };
+    const first=checkersClone(board);first[y][x]=null;first[ny][nx]=null;
+    first[ty][tx]={p:piece.p,k:piece.k||(piece.p===1&&ty===0)||(piece.p===2&&ty===7)};
+    if(piece.k||(piece.p===1&&ty!==0)||(piece.p===2&&ty!==7))captures.push(...walk(first,[y,x],[ty,tx],[[ty,tx]]));
+    else captures.push({from:[y,x],path:[[ty,tx]]});
+   }else if(!board[ny][nx])steps.push({from:[y,x],path:[[ny,nx]]});
   }
  }
- if(captures.length){
-  const expand=(b,m)=>{
-   const [fy,fx]=m.from,[cy,cx]=m.capture,[ty,tx]=m.path[m.path.length-1];
-   const next=checkersClone(b),piece=next[fy][fx];next[fy][fx]=null;next[cy][cx]=null;
-   next[ty][tx]={p:piece.p,k:piece.k||(piece.p===1&&ty===0)||(piece.p===2&&ty===7)};
-   const more=[];
-   for(const dy of dirsFor(next[ty][tx]))for(const dx of [-1,1]){
-    const ey=ty+dy,ex=tx+dx,ly=ty+2*dy,lx=tx+2*dx;
-    if(ey>=0&&ey<8&&ex>=0&&ex<8&&ly>=0&&ly<8&&lx>=0&&lx<8&&next[ey][ex]&&next[ey][ex].p!==player&&!next[ly][lx])more.push({from:[ty,tx],path:[[ly,lx]],capture:[ey,ex]});
-   }
-   if(!more.length)return [m];
-   return more.flatMap(n=>expand(next,{from:m.from,path:m.path.concat(n.path),capture:n.capture}));
-  };
-  return captures.flatMap(m=>expand(board,m));
- }
- return steps;
+ return captures.length?captures:steps;
 }
 function initCheckers(){
  const b=Array.from({length:8},()=>Array(8).fill(null));
