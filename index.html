@@ -35,6 +35,25 @@
 @media(max-width:360px){.catalog-grid{gap:9px}.catalog-grid .game-name{font-size:15px;padding:10px 10px 2px}.catalog-grid .game-meta{font-size:11px;padding:4px 10px 11px}}
 @media(min-width:760px){.app{box-shadow:0 0 45px #a9cbdc66}.menu-wrap,.catalog{padding-left:48px;padding-right:48px}.mode{min-height:185px}.game-screen{padding:18px 28px 28px}.track{min-height:230px}.track-slot{font-size:16px}.combos{padding:16px}.combo-line{font-size:14px}.die{max-width:84px;justify-self:center;width:100%}.dice-tray{padding:20px}.score-chip .pscore{font-size:25px}}
 @media(max-width:520px){.topbar{height:65px;padding:8px 13px}.brand{font-size:19px}.brandmark{width:38px;height:38px}.round-btn{width:42px;height:42px}.remove{font-size:11px;padding:8px 11px}.mode-grid{gap:10px}.mode{min-height:126px;padding:9px}.game-art{height:125px}.game-card{min-height:185px}.board-layout{grid-template-columns:1fr}.combos{order:-1}.track{grid-template-columns:repeat(6,1fr);min-height:100px}.track-slot{font-size:10px}.score-strip{grid-template-columns:repeat(2,1fr)}.game-screen{padding:10px 9px 20px}.gamehead h2{font-size:21px}.combo-line{font-size:11px}.setting{font-size:18px}.settings-card{padding:18px 15px}}
+
+#miniGame{padding:18px 14px 30px;min-height:calc(100vh - 76px);background:linear-gradient(145deg,#e9f6fc,#d8edf7)}
+.mini-wrap{max-width:720px;margin:auto;background:#fff;border-radius:26px;padding:18px;box-shadow:0 6px 0 #c8dfeb}
+.mini-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.mini-top h2{margin:0;color:#3e6682;font-size:25px}
+.mini-btn{border-radius:25px;background:#3f6d8b;color:white;padding:10px 18px;font-weight:1000}
+.mini-info{text-align:center;font-weight:1000;color:#52778d;margin:10px}
+.fruit-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.fruit-cell{aspect-ratio:1;border-radius:15px;background:#edf6fa;box-shadow:0 3px 0 #d3e6ef;font-size:clamp(26px,7vw,44px)}
+.row-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:540px;margin:auto}
+.row-cell{aspect-ratio:1;border-radius:8px;background:#e9f2f7;box-shadow:inset 0 0 0 1px #d2e3ec;font-size:clamp(12px,3vw,24px);font-weight:1000}
+.reflex-pad{min-height:230px;border-radius:24px;background:#dceaf2;display:grid;place-items:center;text-align:center;font-size:28px;font-weight:1000;color:#45677c;padding:20px;touch-action:manipulation}
+.reflex-pad.ready{background:#f6c94c;color:#453512}.reflex-pad.go{background:#69c94b;color:#fff}.reflex-pad.early{background:#f36b6b;color:#fff}
+.goose-board{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.goose-space{aspect-ratio:1;border-radius:12px;background:#e9f3f7;display:grid;place-items:center;font-size:20px;font-weight:1000;position:relative}
+.goose-space.finish{background:#ffe4a0}
+.player-list{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.player-pill{border-radius:18px;background:#edf5f9;padding:8px 12px;font-weight:1000;color:#496b80}
+@media(max-width:420px){.mini-wrap{padding:12px}.fruit-grid{gap:5px}.goose-board{gap:4px}.goose-space{font-size:16px}}
 </style>
 </head>
 <body><main class="app">
@@ -65,6 +84,7 @@
 <div class="setting cyan">Blue left-handed <input class="toggle" id="leftBlue" type="checkbox" checked></div>
 <div class="setting">Language <select id="language"><option>System</option><option>English</option></select></div>
 <button class="restore" id="restore">RESTORE DEFAULTS</button></div><div class="legal">AXR PLAY · VERSION 1.0</div></div></section>
+<section id="miniGame" class="screen"><div class="mini-wrap"><div class="mini-top"><h2 id="miniTitle">GAME</h2><button class="mini-btn" id="miniExit">✕ MENU</button></div><div id="miniInfo" class="mini-info"></div><div id="miniBody"></div><div id="miniActions" class="player-list"></div></div></section>
 <section id="game" class="screen"><div class="game-screen"><div class="gamehead"><div><div class="small">AXR PLAY PRESENTS</div><h2>FARKLE</h2></div><button class="exit" id="exitGame" aria-label="Exit">×</button></div><div class="score-strip" id="scoreStrip"></div>
 <div class="board-layout"><div><div class="track" id="track"></div><div class="total-line">TURN TOTAL: <span id="turnTotal">0</span></div></div><aside class="combos"><h3>COMBOS</h3><div class="combo-line"><span>⚀</span><strong>100</strong><span>Single one</span></div><div class="combo-line"><span>⚄</span><strong>50</strong><span>Single five</span></div><div class="combo-line"><span>⚀⚀⚀</span><strong>1,000</strong><span>Three ones</span></div><div class="combo-line"><span>⚁⚁⚁</span><strong>200</strong><span>Three of a kind</span></div><div class="combo-line"><span>⚄⚄⚄⚄</span><strong>1,000</strong><span>Four of a kind</span></div><div class="combo-line"><span>⚅⚅⚅⚅⚅</span><strong>2,000</strong><span>Five of a kind</span></div><div class="combo-line"><span>⚅ × 6</span><strong>3,000</strong><span>Six of a kind</span></div><div class="combo-line"><span>3 pairs</span><strong>1,500</strong><span>Three pairs</span></div><div class="combo-line"><span>1–6</span><strong>2,500</strong><span>Full run</span></div></aside></div>
 <div class="dice-tray"><div class="dice-row" id="diceRow"></div><div class="turn-banner"><span id="turnName">YOUR TURN</span><span class="score-now">BANKED <b id="bankedNow">0</b></span></div><div class="game-controls"><button class="roll-btn" id="rollBtn">🎲 ROLL</button><button class="bank-btn" id="bankBtn" disabled>BANK ✓</button></div><div class="status" id="status">Roll all six dice to start!</div></div></div></section>
@@ -95,14 +115,12 @@ const gameLibrary=[
 ];
 function renderCatalog(){
  const title=mode===1?'1 PLAYER GAMES':mode+' PLAYER GAMES';
- $('catalogTitle').textContent=title;
- $('catalogSubtitle').textContent='CHOOSE A GAME TO PLAY';
+ $('catalogTitle').textContent=title;$('catalogSubtitle').textContent='CHOOSE A GAME TO PLAY';
  const entries=gameLibrary.filter(g=>g.players.includes(mode));
  $('catalogCountText').textContent=mode===1?'GAMES FOR 1 PLAYER':'GAMES FOR '+mode+' PLAYERS';
  $('catalogCountBadge').textContent=entries.length+' GAMES';
- $('catalogGrid').innerHTML=entries.map(g=>'<button class="game-card '+(g.live?'':'disabled')+'" data-game="'+g.id+'"><div class="game-art"><span>'+g.art+'</span></div><div class="game-name">'+g.name+'</div><div class="game-meta">'+g.desc+'</div></button>').join('');
- $('catalogGrid').querySelectorAll('[data-game="farkle"]').forEach(b=>b.onclick=()=>screen('intro'));
- $('catalogGrid').querySelectorAll('.game-card.disabled').forEach(b=>b.onclick=()=>modal('COMING SOON','This game is in the AXR PLAY library plan. More games will be added as you send the remaining references.'));
+ $('catalogGrid').innerHTML=entries.map(g=>'<button class="game-card" data-game="'+g.id+'"><div class="game-art"><span>'+g.art+'</span></div><div class="game-name">'+g.name+'</div><div class="game-meta">'+g.desc+'</div></button>').join('');
+ $('catalogGrid').querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>{let id=b.dataset.game;if(id==='farkle')screen('intro');else launchMini(id)});
 }
 function startGame(){players=mode===1?[{name:'YOU',score:0,ai:false},{name:'BOT',score:0,ai:true}]:Array.from({length:mode},(_,i)=>({name:'PLAYER '+(i+1),score:0,ai:false}));turn=0;finalLeader=-1;finalTurns=0;gameLocked=false;screen('game');render();beginTurn()}
 function scoreSet(a){if(!a.length)return 0;let c=[0,0,0,0,0,0,0];a.forEach(x=>c[x]++);let n=a.length;if(n===6&&c.slice(1).every(x=>x===1))return 2500;if(n===6&&c.slice(1).filter(x=>x===2).length===3)return 1500;let s=0,used=0;for(let v=1;v<=6;v++){let k=c[v];if(k>=3){s+=k===3?(v===1?1000:v*100):k===4?1000:k===5?2000:3000;used+=k}}for(let v of [1,5]){let rest=c[v]-(c[v]>=3?c[v]:0);s+=rest*(v===1?100:50);used+=rest}return used===n?s:0}
@@ -119,4 +137,28 @@ function bank(){if(turnPoints<=0)return;players[turn].score+=turnPoints;let gain
 function nextTurn(){if(gameLocked)return;if(finalLeader!==-1){if(finalTurns<=0){finish();return}turn=(turn+1)%players.length;if(turn===finalLeader){finish();return}finalTurns--}else turn=(turn+1)%players.length;beginTurn()}
 function finish(){gameLocked=true;let top=Math.max(...players.map(p=>p.score)),w=players.filter(p=>p.score===top);modal(w.length>1?'IT\'S A TIE!':w[0].name+' WINS!',players.map(p=>p.name+': '+p.score.toLocaleString()).join(' · '),()=>screen('home'))}
 function aiTurn(){if(gameLocked||!players[turn]?.ai)return;let rollCount=0;function step(){if(gameLocked||!players[turn]?.ai)return;rollCount++;let vals=Array.from({length:dice.length||6},()=>1+Math.floor(Math.random()*6)),best=bestOption(vals);if(!best){turnPoints=0;$('status').textContent='BOT FARKLED!';render();setTimeout(nextTurn,950);return}turnPoints+=best.score;let rem=vals.filter((v,i)=>!(best.mask>>i&1));dice=rem.length?rem:Array(6).fill(0);if(!rem.length){dice=Array(6).fill(0)}let threshold=[350,600,850,1100][difficulty],risk=[.35,.5,.68,.82][difficulty];let shouldBank=turnPoints>=threshold||Math.random()<risk&&turnPoints>250||rollCount>=5;render();if(shouldBank){players[turn].score+=turnPoints;let got=turnPoints;turnPoints=0;$('status').textContent='BOT banked '+got.toLocaleString()+' points.';render();if(players[turn].score>=10000&&finalLeader===-1){finalLeader=turn;finalTurns=players.length-1;if(finalTurns===0){finish();return}}setTimeout(nextTurn,900)}else{dice=rem.length?rem:Array(6).fill(0);setTimeout(step,650)}}step()}
+
+$('miniExit').onclick=()=>{if(miniTimer)clearTimeout(miniTimer);screen('home')};
+let miniTimer=null,mini={};
+function launchMini(id){
+ mini={id,turn:0,scores:Array.from({length:mode},()=>0),players:mode,board:[],over:false};
+ const names={fruits:'5 FRUITS',row:'5 IN A ROW',reflex:'REFLEX RACE',goose:'GOOSE'};
+ $('miniTitle').textContent=names[id];screen('miniGame');
+ if(id==='fruits')initFruits();if(id==='row')initRow();if(id==='reflex')initReflex();if(id==='goose')initGoose();
+}
+function miniInfo(t){$('miniInfo').textContent=t}
+function fruitBoard(){return Array.from({length:25},()=>Math.floor(Math.random()*5))}
+const fruitIcons=['🍎','🍌','🍇','🍊','🍓'];
+function initFruits(){mini.board=fruitBoard();mini.score=0;mini.moves=20;drawFruits()}
+function drawFruits(){miniInfo('Score: '+mini.score+'  ·  Moves left: '+mini.moves+'  ·  Match groups of 2 or more');$('miniBody').innerHTML='<div class="fruit-grid">'+mini.board.map((v,i)=>'<button class="fruit-cell" data-i="'+i+'">'+(v<0?'':fruitIcons[v])+'</button>').join('')+'</div>';$('miniBody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>fruitTap(+b.dataset.i));$('miniActions').innerHTML='<span class="player-pill">Goal: 100 points</span>'}
+function fruitTap(i){if(mini.over||mini.board[i]<0)return;let v=mini.board[i],seen=new Set([i]),q=[i];for(let k=0;k<q.length;k++){let n=q[k],ns=[n-5,n+5,...(n%5?[n-1]:[]),...(n%5<4?[n+1]:[])];for(let x of ns)if(x>=0&&x<25&&!seen.has(x)&&mini.board[x]===v){seen.add(x);q.push(x)}}if(seen.size<2){miniInfo('Pick a connected group of at least 2 matching fruits.');return}seen.forEach(x=>mini.board[x]=-1);mini.score+=seen.size*seen.size*10;mini.moves--;let holes=mini.board.filter(x=>x<0).length;for(let col=0;col<5;col++){let vals=[];for(let row=4;row>=0;row--){let x=row*5+col;if(mini.board[x]>=0)vals.push(mini.board[x])}while(vals.length<5)vals.push(Math.floor(Math.random()*5));for(let row=4;row>=0;row--)mini.board[row*5+col]=vals[4-row]}if(mini.score>=100||mini.moves<=0){mini.over=true;drawFruits();miniInfo(mini.score>=100?'You win! You reached 100 points!':'Round over! Final score: '+mini.score);$('miniActions').innerHTML='<button class="mini-btn" id="miniAgain">PLAY AGAIN</button>';$('miniAgain').onclick=initFruits;return}drawFruits()}
+function initRow(){mini.board=Array(100).fill(0);mini.turn=0;drawRow()}
+function drawRow(){miniInfo((mini.turn===0?'🔴 Red':'🔵 Blue')+' player · Get 5 in a row to win');$('miniBody').innerHTML='<div class="row-grid">'+mini.board.map((v,i)=>'<button class="row-cell" data-i="'+i+'">'+(v===1?'🔴':v===2?'🔵':'')+'</button>').join('')+'</div>';$('miniBody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>rowTap(+b.dataset.i));$('miniActions').innerHTML='<button class="mini-btn" id="rowReset">NEW ROUND</button>';$('rowReset').onclick=initRow}
+function rowTap(i){if(mini.over||mini.board[i])return;let p=mini.turn+1;mini.board[i]=p;let r=Math.floor(i/10),col=i%10,dirs=[[1,0],[0,1],[1,1],[1,-1]],won=dirs.some(([dr,dc])=>{let n=1;for(let s of [-1,1]){let y=r+dr*s,x=col+dc*s;while(y>=0&&y<10&&x>=0&&x<10&&mini.board[y*10+x]===p){n++;y+=dr*s;x+=dc*s}}return n>=5});if(won){mini.over=true;drawRow();miniInfo((p===1?'Red':'Blue')+' wins! Five in a row!');return}if(mini.board.every(Boolean)){mini.over=true;miniInfo('Draw! Start a new round.')}mini.turn=1-mini.turn;drawRow()}
+function initReflex(){mini.turn=0;mini.scores=Array(mini.players).fill(null);mini.waiting=false;mini.started=false;$('miniBody').innerHTML='<button class="reflex-pad" id="reflexPad">TAP TO START</button>';$('miniActions').innerHTML='<span class="player-pill">Players: '+mini.players+'</span><button class="mini-btn" id="reflexReset">RESET</button>';$('reflexReset').onclick=initReflex;miniInfo('Reaction race · Each player gets one turn');$('reflexPad').onclick=reflexTap}
+function reflexTap(){let pad=$('reflexPad');if(!mini.started){mini.started=true;mini.waiting=true;pad.className='reflex-pad ready';pad.textContent='WAIT FOR GREEN…';miniTimer=setTimeout(()=>{mini.waiting=false;mini.goAt=Date.now();pad.className='reflex-pad go';pad.textContent='TAP NOW!'},1000+Math.random()*2500);return}if(mini.waiting){clearTimeout(miniTimer);mini.waiting=false;pad.className='reflex-pad early';pad.textContent='TOO EARLY!';mini.scores[mini.turn]='False start';finishReflex();return}if(mini.goAt){let ms=Date.now()-mini.goAt;mini.scores[mini.turn]=ms;pad.className='reflex-pad';pad.textContent=ms+' ms';mini.goAt=null;finishReflex()}}
+function finishReflex(){mini.turn++;if(mini.turn>=mini.players){let valid=mini.scores.filter(x=>typeof x==='number'),best=valid.length?Math.min(...valid):0;miniInfo('Results: '+mini.scores.map((x,i)=>'P'+(i+1)+' '+(typeof x==='number'?x+' ms':x)).join(' · ')+(best?' · Fastest: '+best+' ms':''));$('miniActions').innerHTML='<button class="mini-btn" id="reflexAgain">RACE AGAIN</button>';$('reflexAgain').onclick=initReflex;return}mini.started=false;miniInfo('Player '+(mini.turn+1)+', tap to start your turn.');$('miniBody').innerHTML='<button class="reflex-pad" id="reflexPad">PLAYER '+(mini.turn+1)+' — TAP TO START</button>';$('reflexPad').onclick=reflexTap}
+function initGoose(){mini.pos=Array(mini.players).fill(0);mini.turn=0;mini.over=false;drawGoose()}
+function drawGoose(){miniInfo('Player '+(mini.turn+1)+' turn · First to space 30 wins');$('miniBody').innerHTML='<div class="goose-board">'+Array.from({length:31},(_,i)=>'<div class="goose-space '+(i===30?'finish':'')+'">'+(i===30?'🏁':i+1)+(mini.pos.map((p,k)=>p===i?' '+['🔴','🔵','🟢','🟡'][k]:'').join(''))+'</div>').join('')+'</div>';$('miniActions').innerHTML=mini.pos.map((p,i)=>'<span class="player-pill">'+['🔴','🔵','🟢','🟡'][i]+' P'+(i+1)+': '+(p+1)+'</span>').join('')+'<button class="mini-btn" id="gooseRoll">🎲 ROLL</button>';$('gooseRoll').onclick=gooseRoll}
+function gooseRoll(){if(mini.over)return;let n=1+Math.floor(Math.random()*6);mini.pos[mini.turn]=Math.min(30,mini.pos[mini.turn]+n);if(mini.pos[mini.turn]>=30){mini.over=true;drawGoose();miniInfo('Player '+(mini.turn+1)+' wins the race!');$('miniActions').innerHTML+='<button class="mini-btn" id="gooseAgain">PLAY AGAIN</button>';$('gooseAgain').onclick=initGoose;return}miniInfo('Player '+(mini.turn+1)+' rolled '+n+'!');mini.turn=(mini.turn+1)%mini.players;drawGoose()}
 </script></body></html>
