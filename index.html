@@ -2,8 +2,40 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#e8f4fb"><meta name="description" content="AXR PLAY — bright, friendly games for everyone. Play Farkle against AI or with friends.">
-<title>AXR PLAY — Farkle</title>
+<meta name="theme-color" content="#e8f4fb">
+<meta name="description" content="Play free online games at AXR PLAY. Enjoy Farkle, Chess, Battleship, UNO, Goose, memory games, reflex challenges and party games solo against AI or with friends.">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://axrplay.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AXR PLAY">
+<meta property="og:title" content="AXR PLAY — Free Online Games for Everyone">
+<meta property="og:description" content="Play free browser games solo against AI or with friends. Choose from dice, board, card, puzzle and party games.">
+<meta property="og:url" content="https://axrplay.pages.dev/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="AXR PLAY — Free Online Games">
+<meta name="twitter:description" content="Free browser games to play solo against AI or with friends.">
+<title>AXR PLAY — Free Online Games to Play Solo or With Friends</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "AXR PLAY",
+  "url": "https://axrplay.pages.dev/",
+  "description": "A free browser game collection with solo AI and local multiplayer games."
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "AXR PLAY",
+  "applicationCategory": "GameApplication",
+  "operatingSystem": "Any",
+  "url": "https://axrplay.pages.dev/",
+  "description": "Free online browser games including Farkle, Chess, Battleship, UNO, Goose, memory, reflex and party games. Play solo against AI or with friends.",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+}
+</script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@600;700;800;900;1000&display=swap');
 :root{--sky:#e8f4fb;--sky2:#d9edf8;--blue:#4b7897;--navy:#373f78;--ink:#3d5262;--red:#ff625d;--cyan:#08bde7;--green:#75c943;--gold:#ffbd31;--pink:#ec48b3;--purple:#8c4bb0;--white:#fff;--shadow:0 8px 0 #c9e1ee;--round:28px}
@@ -454,4 +486,22 @@ function initBattleship(){mini.humanPlayers=mode===1?1:2;mini.players=2;mini.tur
 function battleshipFinish(winner){mini.over=true;miniInfo(winner===0?'YOU SANK THE FLEET! YOU WIN!':mini.humanPlayers===1?'THE COMPUTER SANK YOUR FLEET!':'PLAYER 2 SANK THE FLEET!');$('miniBody').innerHTML='<div class="reflex-pad">'+(winner===0?'🏆 YOU WIN! 🚢':mini.humanPlayers===1?'🤖 COMPUTER WINS!':'🏆 PLAYER 2 WINS!')+'</div>';$('miniActions').innerHTML='<button class="mini-btn" id="battleAgain">PLAY AGAIN</button>';$('battleAgain').onclick=initBattleship}
 function drawBattleship(){let p=mini.turn,shots=mini.shots[p],hits=shots.filter(x=>mini.fleets[1-p].includes(x)).length;miniInfo((p===0?'Your turn':mini.humanPlayers===1?'🤖 Computer thinking…':'Player 2 turn')+' · Hits '+hits+'/17');$('miniBody').innerHTML='<div class="board-grid" style="grid-template-columns:repeat(10,1fr)">'+Array.from({length:100},(_,i)=>'<button class="board-cell '+(shots.includes(i)?mini.fleets[1-p].includes(i)?'hit':'miss':'light')+'" data-bshot="'+i+'" '+(mini.over||mini.humanPlayers===1&&p===1?'disabled':'')+'>'+(shots.includes(i)?mini.fleets[1-p].includes(i)?'✹':'•':'')+'</button>').join('')+'</div><p class="board-note">Red = hit · Blue = miss · Sink all 17 ship spaces to win.</p>';$('miniBody').querySelectorAll('[data-bshot]').forEach(b=>b.onclick=()=>{if(mini.over||mini.humanPlayers===1&&mini.turn!==0)return;let n=+b.dataset.bshot;if(shots.includes(n))return;shots.push(n);if(mini.fleets[1-p].every(x=>shots.includes(x))){battleshipFinish(p);return}mini.turn=1-p;drawBattleship();if(mini.humanPlayers===1)setTimeout(battleshipAI,650)});$('miniActions').innerHTML=mini.humanPlayers===1?'<span class="player-pill">🤖 Computer fleet is hidden</span>':'<span class="player-pill">Pass device · Player '+(p+1)+'</span>'}
 function battleshipAI(){if(mini.turn!==1||mini.humanPlayers!==1||mini.over)return;let options=Array.from({length:100},(_,i)=>i).filter(i=>!mini.shots[1].includes(i));if(!options.length)return;let n=options[Math.floor(Math.random()*options.length)];mini.shots[1].push(n);if(mini.fleets[0].every(x=>mini.shots[1].includes(x))){battleshipFinish(1);return}mini.turn=0;drawBattleship()}
-</script></body></html>
+</script><section class="seo-directory" aria-labelledby="seo-title">
+  <h1 id="seo-title">AXR PLAY — Free Online Games</h1>
+  <p>Welcome to AXR PLAY, a free collection of fun browser games. Play online without installing an app. Choose a solo game and challenge the computer, or pass the device to friends for local multiplayer.</p>
+  <h2>Play free games online</h2>
+  <p>Explore dice games, board games, card games, puzzles, memory challenges, reflex games and party games. The collection includes Farkle, 5 Fruits, 5 in a Row, Reflex Race, Goose, Memory Match, Number Rush, Tap Blitz, Party Quiz, Hot Potato, Emoji Showdown, Dice Dash, Target 21, UNO, Monopoly Deal, Chess and Battleship.</p>
+  <h2>Games for one, two, three or four players</h2>
+  <p>AXR PLAY is designed for quick games with one player or a group. Solo modes use computer opponents in supported games. Multiplayer games support local pass-and-play where available. Open the game collection above, choose a player count and start playing.</p>
+  <h2>Free browser games with no installation</h2>
+  <p>Play AXR PLAY directly in your web browser on a phone, tablet or computer. No download is needed. Visit <a href="https://axrplay.pages.dev/">AXR PLAY</a> to explore the games.</p>
+</section>
+<style>
+.seo-directory{max-width:940px;margin:30px auto 0;padding:22px 24px 30px;background:#fff;border-top:7px solid #d9edf8;color:#48647a;font-family:system-ui,sans-serif;line-height:1.65}
+.seo-directory h1{font-size:clamp(24px,4vw,34px);color:#34445b;margin:0 0 12px}
+.seo-directory h2{font-size:20px;color:#426b87;margin:20px 0 5px}
+.seo-directory p{margin:6px 0 12px}
+.seo-directory a{color:#176da2;font-weight:700}
+@media(max-width:600px){.seo-directory{margin-top:18px;padding:18px 16px}}
+</style>
+</body></html>
