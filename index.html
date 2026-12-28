@@ -624,7 +624,7 @@ function loveNextTurn(){
  if(loveLiving()<=1||g.deck.length===0){loveEndRound();return;}
  let n=g.turn;
  do{n=(n+1)%g.players.length;}while(!g.players[n].alive);
- g.turn=n;g.drawn=g.deck.pop();loveCurrent().protected=false;g.peek=null;
+ g.turn=n;const drawn=g.deck.pop();if(drawn!==undefined)loveCurrent().hand.push(drawn);g.drawn=null;loveCurrent().protected=false;g.peek=null;
  g.lastMessage=loveCurrent().name+' draws a card. Choose one to play.';
  loveDraw();
  if(mini.humanPlayers===1&&g.turn!==0)setTimeout(loveAITurn,650);
@@ -694,7 +694,7 @@ function lovePlay(card,target,guess){
 function loveAITurn(){
  const g=mini.love;if(!g||g.roundOver||g.turn===0||mini.humanPlayers!==1)return;
  const p=loveCurrent();if(!p.alive)return;
- const hand=p.hand[0],drawn=g.drawn,cards=[hand,drawn];
+ const cards=p.hand.slice();
  let play;
  if(cards.includes(7)&&(cards.includes(5)||cards.includes(6)))play=7;
  else {
@@ -715,7 +715,7 @@ function loveAITurn(){
 }
 function loveDraw(){
  const g=mini.love;if(!g)return;
- const p=loveCurrent(),cards=p.hand.concat(g.drawn===null?[]:[g.drawn]);
+ const p=loveCurrent(),cards=p.hand.slice();
  const human=mini.humanPlayers!==1||g.turn===0;
  const targetList=loveChooseTarget();
  const targetButtons=targetList.map(x=>'<button class="love-target" data-ltarget="'+x.i+'">'+x.p.name+'</button>').join('');
@@ -731,6 +731,7 @@ function loveDraw(){
   const needsTarget=[1,2,3,5,6].includes(c);
   if(!needsTarget){lovePlay(c);return;}
   const area=$('loveTargets');area.hidden=false;
+  if(c===5){area.querySelector('.love-targets').innerHTML=g.players.map((x,i)=>x.alive?'<button class="love-target" data-ltarget="'+i+'">'+x.name+(i===g.turn?' (YOU)':'')+'</button>':'').join('');area.querySelectorAll('[data-ltarget]').forEach(t=>t.onclick=()=>lovePlay(c,+t.dataset.ltarget));return;}
   area.querySelector('b').textContent=c===5?'Choose a player to discard and redraw':c===6?'Choose a player to trade hands with':'Choose a rival';
   area.querySelectorAll('[data-ltarget]').forEach(t=>t.onclick=()=>{
    const target=+t.dataset.ltarget;
