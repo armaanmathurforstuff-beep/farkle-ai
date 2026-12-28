@@ -334,8 +334,39 @@ function initFruits(){mini.board=fruitBoard();mini.score=0;mini.moves=20;drawFru
 function drawFruits(){miniInfo('Score: '+mini.score+'  ·  Moves left: '+mini.moves+'  ·  Match groups of 2 or more');$('miniBody').innerHTML='<div class="fruit-grid">'+mini.board.map((v,i)=>'<button class="fruit-cell" data-i="'+i+'">'+(v<0?'':fruitIcons[v])+'</button>').join('')+'</div>';$('miniBody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>fruitTap(+b.dataset.i));$('miniActions').innerHTML='<span class="player-pill">Goal: 100 points</span>'}
 function fruitTap(i){if(mini.over||mini.board[i]<0)return;let v=mini.board[i],seen=new Set([i]),q=[i];for(let k=0;k<q.length;k++){let n=q[k],ns=[n-5,n+5,...(n%5?[n-1]:[]),...(n%5<4?[n+1]:[])];for(let x of ns)if(x>=0&&x<25&&!seen.has(x)&&mini.board[x]===v){seen.add(x);q.push(x)}}if(seen.size<2){miniInfo('Pick a connected group of at least 2 matching fruits.');return}seen.forEach(x=>mini.board[x]=-1);mini.score+=seen.size*seen.size*10;mini.moves--;let holes=mini.board.filter(x=>x<0).length;for(let col=0;col<5;col++){let vals=[];for(let row=4;row>=0;row--){let x=row*5+col;if(mini.board[x]>=0)vals.push(mini.board[x])}while(vals.length<5)vals.push(Math.floor(Math.random()*5));for(let row=4;row>=0;row--)mini.board[row*5+col]=vals[4-row]}if(mini.score>=100||mini.moves<=0){mini.over=true;drawFruits();miniInfo(mini.score>=100?'You win! You reached 100 points!':'Round over! Final score: '+mini.score);$('miniActions').innerHTML='<button class="mini-btn" id="miniAgain">PLAY AGAIN</button>';$('miniAgain').onclick=initFruits;return}drawFruits()}
 function initRow(){mini.board=Array(100).fill(0);mini.turn=0;mini.over=false;drawRow()}
+function rowHasFive(board,index,player){
+ const row=Math.floor(index/10),col=index%10,dirs=[[1,0],[0,1],[1,1],[1,-1]];
+ return dirs.some(([dr,dc])=>{
+  let count=1;
+  for(const sign of [-1,1]){
+   let y=row+dr*sign,x=col+dc*sign;
+   while(y>=0&&y<10&&x>=0&&x<10&&board[y*10+x]===player){count++;y+=dr*sign;x+=dc*sign}
+  }
+  return count>=5;
+ });
+}
+function rowFinish(winner){
+ mini.over=true;drawRow();miniInfo((winner===1?'Red':'Blue')+' wins! Five in a row!');
+ $('miniActions').innerHTML+='<button class="mini-btn" id="rowAgain">PLAY AGAIN</button>';
+ $('rowAgain').onclick=initRow;
+}
 function drawRow(){miniInfo((mini.humanPlayers===1?(mini.turn===0?'🔴 Your turn':'🤖 Computer turn'):(mini.turn===0?'🔴 Player 1 turn':'🔵 Player 2 turn'))+' · Get 5 in a row to win');$('miniBody').innerHTML='<div class="row-grid">'+mini.board.map((v,i)=>'<button class="row-cell" data-i="'+i+'">'+(v===1?'🔴':v===2?'🔵':'')+'</button>').join('')+'</div>';$('miniBody').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>rowTap(+b.dataset.i));$('miniActions').innerHTML='<button class="mini-btn" id="rowReset">NEW ROUND</button>';$('rowReset').onclick=initRow}
-function rowTap(i){if(mini.over||mini.board[i]||(mini.humanPlayers===1&&mini.turn===1))return;let p=mini.turn+1;mini.board[i]=p;let r=Math.floor(i/10),col=i%10,dirs=[[1,0],[0,1],[1,1],[1,-1]],won=dirs.some(([dr,dc])=>{let n=1;for(let d of [-1,1]){let y=r+dr,x=col+dc;while(y>=0&&y<10&&x>=0&&x<10&&mini.board[y*10+x]===p){n++;y+=dr;x+=dc}}return n>=5});if(won){mini.over=true;drawRow();miniInfo((p===1?'Red':'Blue')+' wins! Five in a row!');$('miniActions').innerHTML+='<button class="mini-btn" id="rowAgain">PLAY AGAIN</button>';$('rowAgain').onclick=initRow;return}if(mini.board.every(Boolean)){mini.over=true;miniInfo('Draw! Start a new round.');return}mini.turn=1-mini.turn;if(mini.humanPlayers===1&&mini.turn===1&&!mini.over){let open=mini.board.map((v,i)=>v?-1:i).filter(i=>i>=0);if(open.length){let pick=open[Math.floor(Math.random()*open.length)];mini.board[pick]=2;let rr=Math.floor(pick/10),cc=pick%10,win=dirs.some(([dr,dc])=>{let n=1;for(let d of [-1,1]){let y=rr+dr*d,x=cc+dc*d;while(y>=0&&y<10&&x>=0&&x<10&&mini.board[y*10+x]===2){n++;y+=dr*d;x+=dc*d}}return n>=5});if(win){mini.over=true;drawRow();miniInfo('Computer wins this round!');$('miniActions').innerHTML+='<button class="mini-btn" id="rowAgain">PLAY AGAIN</button>';$('rowAgain').onclick=initRow;return}}mini.turn=0}drawRow()}
+function rowTap(i){
+ if(mini.over||mini.board[i]||(mini.humanPlayers===1&&mini.turn===1))return;
+ const player=mini.turn+1;mini.board[i]=player;
+ if(rowHasFive(mini.board,i,player)){rowFinish(player);return}
+ if(mini.board.every(Boolean)){mini.over=true;drawRow();miniInfo('Draw! Start a new round.');$('miniActions').innerHTML+='<button class="mini-btn" id="rowAgain">PLAY AGAIN</button>';$('rowAgain').onclick=initRow;return}
+ mini.turn=1-mini.turn;
+ if(mini.humanPlayers===1&&mini.turn===1&&!mini.over){
+  const open=mini.board.map((v,index)=>v?-1:index).filter(index=>index>=0);
+  if(open.length){
+   const pick=open[Math.floor(Math.random()*open.length)];mini.board[pick]=2;
+   if(rowHasFive(mini.board,pick,2)){rowFinish(2);return}
+  }
+  mini.turn=0;
+ }
+ drawRow();
+}
 function initReflex(){mini.turn=0;mini.scores=Array(mini.players).fill(null);mini.waiting=false;mini.started=false;$('miniBody').innerHTML='<button class="reflex-pad" id="reflexPad">TAP TO START</button>';$('miniActions').innerHTML='<span class="player-pill">Players: '+mini.players+'</span><button class="mini-btn" id="reflexReset">RESET</button>';$('reflexReset').onclick=initReflex;miniInfo('Reaction race · Each player gets one turn');$('reflexPad').onclick=reflexTap}
 function reflexTap(){let pad=$('reflexPad');if(!mini.started){mini.started=true;mini.waiting=true;pad.className='reflex-pad ready';pad.textContent='WAIT FOR GREEN…';miniTimer=setTimeout(()=>{mini.waiting=false;mini.goAt=Date.now();pad.className='reflex-pad go';pad.textContent='TAP NOW!'},1000+Math.random()*2500);return}if(mini.waiting){clearTimeout(miniTimer);mini.waiting=false;pad.className='reflex-pad early';pad.textContent='TOO EARLY!';mini.scores[mini.turn]='False start';finishReflex();return}if(mini.goAt){let ms=Date.now()-mini.goAt;mini.scores[mini.turn]=ms;pad.className='reflex-pad';pad.textContent=ms+' ms';mini.goAt=null;finishReflex()}}
 function finishReflex(){mini.turn++;if(mini.turn>=mini.players){let valid=mini.scores.filter(x=>typeof x==='number'),best=valid.length?Math.min(...valid):0;miniInfo('Results: '+mini.scores.map((x,i)=>'P'+(i+1)+' '+(typeof x==='number'?x+' ms':x)).join(' · ')+(best?' · Fastest: '+best+' ms':''));$('miniActions').innerHTML='<button class="mini-btn" id="reflexAgain">RACE AGAIN</button>';$('reflexAgain').onclick=initReflex;return}mini.started=false;miniInfo('Player '+(mini.turn+1)+', tap to start your turn.');$('miniBody').innerHTML='<button class="reflex-pad" id="reflexPad">PLAYER '+(mini.turn+1)+' — TAP TO START</button>';$('reflexPad').onclick=reflexTap}
