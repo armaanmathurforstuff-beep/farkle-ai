@@ -355,7 +355,7 @@ $('helpBtn').onclick=()=>$('helpbox').classList.toggle('show');
 $('difficulty').oninput=e=>{difficulty=+e.target.value;$('difficultyName').textContent=diffNames[difficulty];$('face').textContent=diffFaces[difficulty];$('difficultyName').style.color=['#75c943','#ffb000','#ff7547','#ed4aa9'][difficulty]};
 $('playGame').onclick=startGame;
 $('shareBtn').onclick=async()=>{let data={title:'AXR PLAY',text:'Come play Farkle with me on AXR PLAY!',url:location.href};if(navigator.share){try{await navigator.share(data)}catch(e){}}else{try{await navigator.clipboard.writeText(location.href);modal('LINK COPIED','Share the AXR PLAY link with your friends!')}catch(e){modal('AXR PLAY','Invite your friends to play together!')}}};
-$('removeAds').onclick=()=>modal('AXR PLAY','A clean, family-friendly game hub. Premium extras are coming soon.');
+const removeAdsButton=$('removeAds');if(removeAdsButton)removeAdsButton.onclick=()=>modal('AXR PLAY','A clean, family-friendly game hub. Premium extras are coming soon.');
 $('restore').onclick=()=>{['vibration','sound','leftBlue'].forEach(id=>$(id).checked=id!=='leftBlue');$('leftRed').checked=false;$('darkMode').checked=false;social.darkMode=false;saveSocial();$('volume').value=55;$('resolution').value='Auto';$('fps').value='60 FPS';$('language').value='System';modal('SETTINGS RESTORED','Your settings are back to their defaults.')};
 
 // AXR PLAY game library: each title appears only in player counts it supports.
@@ -1165,5 +1165,26 @@ body.theme-dark .battle-grid{background:#243e57;border-color:#3b5875}
 body.theme-dark .battle-cell{background:#304b66;border-color:#45627e;color:#f2f6ff}
 body.theme-dark .love-token{background:#263650;color:#f1d6e0;border-color:#67475a}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* AXR PLAY interaction polish: visible feedback without blocking taps. */
+button{position:relative;isolation:isolate;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .16s cubic-bezier(.2,.8,.2,1),filter .16s ease,box-shadow .16s ease,background-color .16s ease}
+button:not(:disabled){cursor:pointer}
+button:not(:disabled):active{transform:translateY(2px) scale(.975)!important;filter:brightness(.94);box-shadow:0 1px 2px #17284a22!important}
+button:disabled{cursor:not-allowed;filter:saturate(.55);opacity:.58}
+@media(hover:hover) and (pointer:fine){button:not(:disabled):hover{filter:brightness(1.045)}button:not(:disabled):focus-visible{transform:translateY(-2px)}}
+button:focus-visible{outline:3px solid #ffbd31;outline-offset:3px;z-index:5}
+.mode,.game-card,.social-action,.mini-btn,.roll-btn,.bank-btn,.remove,.round-btn,.share,.restore{will-change:transform}
+.mode,.game-card{animation:axr-card-in .42s cubic-bezier(.2,.8,.2,1) both}
+.mode:nth-child(2),.game-card:nth-child(2){animation-delay:.035s}
+.mode:nth-child(3),.game-card:nth-child(3){animation-delay:.07s}
+.mode:nth-child(4),.game-card:nth-child(4){animation-delay:.105s}
+.mode:nth-child(5),.game-card:nth-child(5){animation-delay:.14s}
+.mode:nth-child(6),.game-card:nth-child(6){animation-delay:.175s}
+.screen.active{animation:axr-screen-in .22s ease-out both}
+@keyframes axr-card-in{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes axr-screen-in{from{opacity:.65}to{opacity:1}}
+@keyframes axr-button-pulse{0%{box-shadow:0 0 0 0 #4e62d455}100%{box-shadow:0 0 0 9px #4e62d400}}
+button:focus-visible{animation:axr-button-pulse .7s ease-out}
+@media(prefers-reduced-motion:reduce){button,.screen.active,.mode,.game-card{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </body></html>
