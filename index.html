@@ -532,7 +532,7 @@ function initArcadeExtra(id){
  const x=mini.extra;
  if(id==='tictactoe')x.board=Array(9).fill(0);
  if(id==='connect4')x.board=Array(42).fill(0);
- if(id==='dots')x.edges=new Set(),x.boxes=Array(9).fill(0);
+ if(id==='dots'){x.turn=1;x.edges=new Set();x.edgeOwners=Array(24).fill(0);x.boxes=Array(9).fill(0);x.boxScores=[0,0,0];}
  if(id==='mancala')x.pits=[4,4,4,4,4,4,0,4,4,4,4,4,4,0];
  if(id==='hangman'){const words=['PLANET','PUZZLE','ROCKET','GARDEN','CASTLE','GALAXY','TURTLE','JUNGLE'];x.word=words[Math.floor(Math.random()*words.length)];}
  if(id==='mathsprint')newMathQuestion();
@@ -559,7 +559,7 @@ function extraAct(v){
  if(id==='tug'){x.rope+=1;if(x.rope>=12)x.over=true;else if(mini.humanPlayers===1){setTimeout(()=>{if(!x.over){x.rope=Math.max(0,x.rope-(1+Math.floor(Math.random()*2)));drawExtra()}},300)}}
  if(id==='popit'){if(!x.board[v])return;x.board[v]=0;x.score++;if(x.board.every(v=>!v))x.over=true}
  if(id==='archery'){let drift=x.wind+(Math.floor(Math.random()*3)-1),hit=Math.max(0,10-Math.abs(drift));x.points+=hit;x.shots++;x.wind=Math.floor(Math.random()*5)-2;if(x.shots>=5)x.over=true}
- if(id==='dots'){if(x.edges.has(v))return;x.edges.add(v);let made=0;for(let r=0;r<3;r++)for(let c=0;c<3;c++){let top=r*3+c,bottom=9+r*3+c,left=12+r*4+c,right=left+1;if([top,bottom,left,right].every(e=>x.edges.has(e))&&!x.boxes[r*3+c]){x.boxes[r*3+c]=1;made++}}if(!made)x.turn=x.turn===1?2:1;if(x.edges.size>=24)x.over=true;if(x.turn===2&&!x.over){drawExtra();setTimeout(()=>{let open=Array.from({length:24},(_,i)=>i).filter(i=>!x.edges.has(i));if(open.length){let e=open[Math.floor(Math.random()*open.length)];extraAct(e)}},350);return}}
+ if(id==='dots'){if(x.edges.has(v)||x.over)return;x.edges.add(v);x.edgeOwners[v]=x.turn;let made=0;for(let r=0;r<3;r++)for(let c=0;c<3;c++){let top=r*3+c,bottom=9+r*3+c,left=12+r*4+c,right=left+1,bi=r*3+c;if([top,bottom,left,right].every(e=>x.edges.has(e))&&!x.boxes[bi]){x.boxes[bi]=x.turn;x.boxScores[x.turn]++;made++}}if(!made)x.turn=x.turn===1?2:1;if(x.edges.size>=24)x.over=true;if(x.turn===2&&!x.over){drawExtra();setTimeout(()=>{if(mini.extra===x&&!x.over){let open=Array.from({length:24},(_,i)=>i).filter(i=>!x.edges.has(i));if(open.length){let e=open[Math.floor(Math.random()*open.length)];extraAct(e)}}},420);return}}
  if(id==='mancala'){if(x.turn===2)return;if(x.pits[v]<=0)return;extraSow(v,1);if(x.turn===2){drawExtra();setTimeout(()=>{if(!x.over){extraAI();drawExtra()}},400);return}}
  drawExtra();
 }
@@ -572,9 +572,9 @@ function drawExtra(){
  if(id==='tug'){html='<div class="tug-track"><span>🔵</span><b style="left:'+Math.min(90,10+x.rope*6.5)+'%">🪢</b><span>🔴</span></div><button class="mini-btn tug-pull" data-x="pull">💪 PULL!</button>';miniInfo('Pulls: '+x.rope+'/12 · '+(mini.humanPlayers===1?'Beat the computer':'Take turns'))}
  if(id==='popit'){html='<div class="extra-grid pop-grid">'+x.board.map((v,i)=>'<button class="extra-cell pop-cell" data-x="'+i+'" '+(!v?'disabled':'')+'>'+(v?'🫧':'✨')+'</button>').join('')+'</div>';miniInfo('Bubbles popped: '+x.score+'/25')}
  if(id==='archery'){html='<div class="archery-target">🎯<small>WIND '+(x.wind>0?'→ ':'← ')+Math.abs(x.wind)+'</small></div><button class="mini-btn" data-x="shoot">🏹 SHOOT</button>';miniInfo('Shots '+x.shots+'/5 · Points '+x.points)}
- if(id==='dots'){html='<div class="dots-board">'+Array.from({length:24},(_,i)=>'<button class="mini-btn dot-edge" data-x="'+i+'" '+(x.edges.has(i)?'disabled':'')+'>'+(x.edges.has(i)?'━':'＋')+'</button>').join('')+'</div><div class="player-pill">Boxes completed: '+x.boxes.filter(Boolean).length+'/9</div>';miniInfo('Connect four edges to claim a box')}
+ if(id==='dots'){let cells='';for(let pos=0;pos<49;pos++){let r=Math.floor(pos/7),c=pos%7;if(r%2===0&&c%2===0){cells+='<span class="dots-node" aria-hidden="true"></span>'}else if(r%2===1&&c%2===1){let bi=Math.floor(r/2)*3+Math.floor(c/2),owner=x.boxes[bi];cells+='<span class="dots-box '+(owner?'claimed p'+owner:'')+'">'+(owner?(owner===1?'🔵':'🔴'):'')+'</span>'}else{let edge=r%2===0?(r/2)*3+Math.floor(c/2):12+Math.floor(r/2)*4+Math.floor(c/2),horizontal=r%2===0,owner=x.edgeOwners[edge];cells+='<button type="button" class="dots-edge '+(horizontal?'horizontal':'vertical')+(owner?' drawn p'+owner:'')+'" data-x="'+edge+'" aria-label="'+(horizontal?'Horizontal':'Vertical')+' edge '+(edge+1)+'" '+(owner?'disabled':'')+'><span></span></button>'}}html='<div class="dots-scorebar"><div class="dots-score '+(x.turn===1?'active':'')+'"><i></i><span>YOU</span><b>'+x.boxScores[1]+'</b></div><div class="dots-score '+(x.turn===2?'active':'')+'"><i></i><span>COMPUTER</span><b>'+x.boxScores[2]+'</b></div></div><div class="dots-board" role="group" aria-label="Dots and Boxes board">'+cells+'</div><div class="dots-progress"><span>BOXES CLAIMED</span><b>'+x.boxes.filter(Boolean).length+' / 9</b></div>';miniInfo(x.over?'Board complete':x.turn===1?'Your turn · Choose a line between two dots':'Computer is choosing a line…')}
  if(id==='mancala'){html='<div class="mancala-board"><div class="mancala-store">'+x.pits[13]+'</div><div class="mancala-pits">'+[12,11,10,9,8,7,0,1,2,3,4,5].map(i=>'<button class="mancala-pit" data-x="'+i+'" '+(x.pits[i]===0||x.turn!==1?'disabled':'')+'>'+x.pits[i]+'</button>').join('')+'</div><div class="mancala-store">'+x.pits[6]+'</div></div>';miniInfo('Your turn · Choose a pit on the bottom row')}
- if(x.over){let result=id==='tictactoe'||id==='connect4'?(extraWinner(x.board,id==='tictactoe'?3:7)===1?'YOU WIN!':extraWinner(x.board,id==='tictactoe'?3:7)===2?'COMPUTER WINS!':'DRAW!'):id==='mathsprint'?'FINAL SCORE: '+x.score+'/100':id==='hangman'?(x.miss<6?'YOU GOT IT!':'WORD: '+x.word):id==='whack'?'FINAL SCORE: '+x.score:id==='tug'?'YOU WIN THE TUG!':id==='popit'?'ALL BUBBLES POPPED!':id==='archery'?'FINAL SCORE: '+x.points+'/50':id==='dots'?'BOXES CLAIMED: '+x.boxes.filter(Boolean).length+'/9':'MANCALA ROUND COMPLETE';miniInfo('🏆 '+result);html='<div class="extra-result">🏆 '+result+'</div>';actions='<button class="mini-btn" id="extraAgain">PLAY AGAIN</button>'; }
+ if(x.over){let result=id==='tictactoe'||id==='connect4'?(extraWinner(x.board,id==='tictactoe'?3:7)===1?'YOU WIN!':extraWinner(x.board,id==='tictactoe'?3:7)===2?'COMPUTER WINS!':'DRAW!'):id==='mathsprint'?'FINAL SCORE: '+x.score+'/100':id==='hangman'?(x.miss<6?'YOU GOT IT!':'WORD: '+x.word):id==='whack'?'FINAL SCORE: '+x.score:id==='tug'?'YOU WIN THE TUG!':id==='popit'?'ALL BUBBLES POPPED!':id==='archery'?'FINAL SCORE: '+x.points+'/50':id==='dots'?(x.boxScores[1]>x.boxScores[2]?'YOU WIN! ':x.boxScores[1]<x.boxScores[2]?'COMPUTER WINS! ':'IT’S A DRAW! ')+' '+x.boxScores[1]+'–'+x.boxScores[2]:'MANCALA ROUND COMPLETE';miniInfo('🏆 '+result);html='<div class="extra-result">🏆 '+result+'</div>';actions='<button class="mini-btn" id="extraAgain">PLAY AGAIN</button>'; }
  $('miniBody').innerHTML=html;$('miniActions').innerHTML=actions;
  $('miniBody').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>extraAct(id==='tug'?'pull':id==='archery'?'shoot':id==='mathsprint'?+b.dataset.x:id==='hangman'?b.dataset.x:+b.dataset.x));
  if($('extraAgain'))$('extraAgain').onclick=()=>initArcadeExtra(id);
@@ -1374,5 +1374,37 @@ button:focus-visible{outline:3px solid #ffbd31;outline-offset:3px;z-index:5}
 @keyframes axr-button-pulse{0%{box-shadow:0 0 0 0 #4e62d455}100%{box-shadow:0 0 0 9px #4e62d400}}
 button:focus-visible{animation:axr-button-pulse .7s ease-out}
 @media(prefers-reduced-motion:reduce){button,.screen.active,.mode,.game-card{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+ 
+/* Dots & Boxes: real board layout, clear ownership and touch-friendly edges */
+.dots-scorebar{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:8px auto 16px}
+.dots-score{display:flex;align-items:center;gap:9px;padding:10px 15px;border:1px solid #e1ebf2;border-radius:15px;background:#f7fafc;color:#58758b;min-width:132px;box-shadow:0 3px 0 #e2edf3;transition:transform .18s,border-color .18s,background .18s}
+.dots-score.active{border-color:#73b8e7;background:#edf7ff;transform:translateY(-2px);box-shadow:0 4px 0 #c8e1f2}
+.dots-score i{width:12px;height:12px;border-radius:50%;background:#3d91db;box-shadow:0 0 0 4px #dceefa}
+.dots-score:nth-child(2) i{background:#f16d75;box-shadow:0 0 0 4px #ffe5e7}
+.dots-score span{font-size:11px;font-weight:1000;letter-spacing:.08em}
+.dots-score b{margin-left:auto;font-size:22px;color:#344f66}
+.dots-board{width:min(100%,520px);aspect-ratio:1;margin:0 auto 16px;padding:12px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:0;border-radius:25px;background:linear-gradient(145deg,#f7fbff,#eaf3f9);border:1px solid #dceaf2;box-shadow:0 9px 25px #41698518;touch-action:manipulation}
+.dots-node{align-self:center;justify-self:center;width:clamp(9px,2.1vw,15px);height:clamp(9px,2.1vw,15px);border-radius:50%;background:#42677f;box-shadow:0 2px 0 #28495f,0 0 0 4px #d9e8f1;z-index:2}
+.dots-edge{display:grid;place-items:center;min-width:0;min-height:0;padding:0!important;border:0!important;border-radius:7px!important;background:transparent!important;box-shadow:none!important;position:relative;z-index:1}
+.dots-edge span{display:block;border-radius:99px;background:#d7e5ee;transition:background .16s,transform .16s,box-shadow .16s}
+.dots-edge.horizontal span{width:88%;height:clamp(7px,1.5vw,11px)}
+.dots-edge.vertical span{width:clamp(7px,1.5vw,11px);height:88%}
+.dots-edge:not(:disabled):hover span{background:#8dbbd7;transform:scale(1.12)}
+.dots-edge.drawn.p1 span{background:linear-gradient(90deg,#62b4f1,#287fc7);box-shadow:0 2px 5px #287fc744}
+.dots-edge.drawn.p2 span{background:linear-gradient(90deg,#ff9da0,#e45661);box-shadow:0 2px 5px #e4566144}
+.dots-edge:disabled{opacity:1;cursor:default}
+.dots-box{display:grid;place-items:center;border-radius:9px;background:#edf3f7;color:#fff;font-size:clamp(12px,3vw,21px);transition:background .2s,transform .2s}
+.dots-box.claimed{transform:scale(.94)}
+.dots-box.p1{background:#d9efff;box-shadow:inset 0 0 0 1px #abd7f2}
+.dots-box.p2{background:#ffe1e3;box-shadow:inset 0 0 0 1px #f4b9bd}
+.dots-progress{max-width:520px;margin:0 auto;padding:12px 16px;border-radius:14px;background:#f3f7fa;display:flex;justify-content:space-between;align-items:center;color:#718da0;font-size:11px;font-weight:1000;letter-spacing:.1em}
+.dots-progress b{font-size:16px;color:#365a72;letter-spacing:0}
+body.theme-dark .dots-score,body.theme-dark .dots-progress{background:#24344e;border-color:#3b506e;color:#c6d3e8}
+body.theme-dark .dots-score b,body.theme-dark .dots-progress b{color:#edf2ff}
+body.theme-dark .dots-board{background:#1e3049;border-color:#3b506e}
+body.theme-dark .dots-node{background:#d6e4f2;box-shadow:0 2px 0 #91a9bf,0 0 0 4px #344a66}
+body.theme-dark .dots-edge span{background:#536b83}
+body.theme-dark .dots-box{background:#293d58}
+@media(max-width:480px){.dots-board{padding:8px;border-radius:18px}.dots-score{min-width:120px;padding:8px 11px}.dots-score b{font-size:19px}}
 </style>
 </body></html>
