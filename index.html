@@ -659,18 +659,19 @@ function lovePlay(card,target,guess){
  const valid=()=>target!==undefined&&target!==g.turn&&g.players[target]&&g.players[target].alive&&!g.players[target].protected;
  const eliminate=(idx,reason)=>{g.players[idx].alive=false;g.players[idx].eliminatedBy=reason;g.players[idx].protected=false;};
  if(card===1){
-  if(!valid()||guess<2||guess>8){p.hand.push(card);g.history.pop();g.lastMessage='Choose an unprotected rival and guess a card from 2 to 8.';loveDraw();return;}
-  if(g.players[target].hand[0]===guess){eliminate(target,'Guard');msg+=g.players[target].name+' was holding '+loveNames[guess]+' and is out!';}
+  if(!valid()){msg+='There was no eligible rival to guess, so the effect is skipped.';}
+  else if(guess<2||guess>8){p.hand.push(card);g.history.pop();g.lastMessage='Choose a card from 2 to 8.';loveDraw();return;}
+  else if(g.players[target].hand[0]===guess){eliminate(target,'Guard');msg+=g.players[target].name+' was holding '+loveNames[guess]+' and is out!';}
   else msg+='The guess was wrong.';
  }else if(card===2){
-  if(!valid()){p.hand.push(card);g.history.pop();g.lastMessage='Choose an unprotected rival to inspect.';loveDraw();return;}
-  g.peek={viewer:g.turn,target,card:g.players[target].hand[0]};msg+='You secretly inspected '+g.players[target].name+'’s hand.';
+  if(!valid()){msg+='There was no eligible rival to inspect, so the effect is skipped.';}
+  else g.peek={viewer:g.turn,target,card:g.players[target].hand[0]};msg+='You secretly inspected '+g.players[target].name+'’s hand.';
  }else if(card===3){
-  if(!valid()){p.hand.push(card);g.history.pop();g.lastMessage='Choose an unprotected rival to compare with.';loveDraw();return;}
-  const a=p.hand[0],b=g.players[target].hand[0];
+  if(!valid()){msg+='There was no eligible rival to compare with, so the effect is skipped.';}
+  else {const a=p.hand[0],b=g.players[target].hand[0];
   if(a<b){eliminate(g.turn,'Baron');msg+='Your card was lower. You are eliminated!';}
   else if(b<a){eliminate(target,'Baron');msg+=g.players[target].name+' had the lower card and is out!';}
-  else msg+='It is a tie. Nobody is eliminated.';
+  else msg+='It is a tie. Nobody is eliminated.';}
  }else if(card===4){
   p.protected=true;msg+='You are protected until your next turn.';
  }else if(card===5){
@@ -680,8 +681,8 @@ function lovePlay(card,target,guess){
   else if(g.deck.length){victim.hand.push(g.deck.pop());msg+=victim.name+' discarded a card and drew a new one.';}
   else {victim.hand.push(discarded);msg+='The deck is empty; the hand stays.';}
  }else if(card===6){
-  if(!valid()){p.hand.push(card);g.history.pop();g.lastMessage='Choose an unprotected rival to trade hands with.';loveDraw();return;}
-  [p.hand[0],g.players[target].hand[0]]=[g.players[target].hand[0],p.hand[0]];msg+='You traded hands with '+g.players[target].name+'.';
+  if(!valid()){msg+='There was no eligible rival to trade with, so the effect is skipped.';}
+  else {[p.hand[0],g.players[target].hand[0]]=[g.players[target].hand[0],p.hand[0]];msg+='You traded hands with '+g.players[target].name+'.';}
  }else if(card===7){
   msg+='No extra effect.';
  }else if(card===8){
@@ -733,6 +734,7 @@ function loveDraw(){
   if(p.hand.includes(7)&&(p.hand.includes(5)||p.hand.includes(6))&&c!==7){g.lastMessage='You must play the Countess when holding the King or Prince.';loveDraw();return;}
   const needsTarget=[1,2,3,5,6].includes(c);
   if(!needsTarget){lovePlay(c);return;}
+  if(c!==5&&!targetList.length){lovePlay(c);return;}
   const area=$('loveTargets');area.hidden=false;
   if(c===5){area.querySelector('.love-targets').innerHTML=g.players.map((x,i)=>x.alive?'<button class="love-target" data-ltarget="'+i+'">'+x.name+(i===g.turn?' (YOU)':'')+'</button>':'').join('');area.querySelectorAll('[data-ltarget]').forEach(t=>t.onclick=()=>lovePlay(c,+t.dataset.ltarget));return;}
   area.querySelector('b').textContent=c===5?'Choose a player to discard and redraw':c===6?'Choose a player to trade hands with':'Choose a rival';
