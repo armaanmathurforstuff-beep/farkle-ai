@@ -562,7 +562,8 @@ function initArcadeExtra(id){
  if(id==='mathsprint')newMathQuestion();
  if(id==='whack'){x.target=Math.floor(Math.random()*9);x.time=20;mini.extraTimer=setInterval(()=>{if(mini.extra!==x||x.over){clearInterval(mini.extraTimer);return}x.time--;x.target=Math.floor(Math.random()*9);if(x.time<=0){x.over=true;clearInterval(mini.extraTimer)}drawExtra()},850)}
  if(id==='popit')x.board=Array(25).fill(1);
- if(id==='archery'){x.wind=Math.floor(Math.random()*5)-2;x.aim=0;x.turn=1;x.playerScores=[0,0];x.playerShots=[0,0]}\n if(id==='tug'){x.position=0;x.turn=1}
+ if(id==='archery'){x.wind=Math.floor(Math.random()*5)-2;x.aim=0;x.turn=1;x.playerScores=[0,0];x.playerShots=[0,0]}
+ if(id==='tug'){x.position=0;x.turn=1}
  drawExtra();
 }
 function newMathQuestion(){const x=mini.extra,a=1+Math.floor(Math.random()*12),b=1+Math.floor(Math.random()*12),op=Math.random()<.5?'+':'×';x.answer=op==='+'?a+b:a*b;x.question=a+' '+op+' '+b;x.options=[x.answer,x.answer+1+Math.floor(Math.random()*5),Math.max(1,x.answer-1-Math.floor(Math.random()*4)),x.answer+6].sort(()=>Math.random()-.5)}
