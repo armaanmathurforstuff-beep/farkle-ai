@@ -690,7 +690,7 @@ function lovePlay(card,target,guess){
  }
  g.lastMessage=msg;
  if(loveLiving()<=1||g.deck.length===0){loveEndRound();return;}
- if(card===2){loveDraw();setTimeout(loveNextTurn,1800);return;}
+ if(card===2){loveDraw();setTimeout(()=>{g.peek=null;loveNextTurn();},1800);return;}
  loveNextTurn();
 }
 function loveAITurn(){
