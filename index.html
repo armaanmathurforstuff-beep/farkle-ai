@@ -530,7 +530,7 @@ function initArcadeWave2(id){
  if(id==='ski'){x.gates=0;x.lane=1;x.obstacles=[0,2,1,0,2,1,0,2,1,0]}
  if(id==='fishing'){x.cast=0;x.bite=false}
  if(id==='color'){x.time=20;x.target=['RED','BLUE','GREEN','YELLOW'][Math.floor(Math.random()*4)]}
- if(id==='reaction'){x.wait=true;x.start=0}
+ if(id==='reaction'){x.wait=true;x.ready=false;x.start=0;x.round=0;setTimeout(()=>{if(mini.wave===x&&!x.over){x.wait=false;x.ready=true;x.start=Date.now();drawWave()}},1600+Math.random()*1800)}
  drawWave();
 }
 function simonNext(){const x=mini.wave;x.seq.push(Math.floor(Math.random()*4));x.input=[];x.step=0}
@@ -538,28 +538,28 @@ function waveAction(v){
  const x=mini.wave,id=x.id;if(x.over)return;
  if(id==='snake'){if(v==='left')x.dir=-1;else if(v==='right')x.dir=1;else if(v==='up')x.dir=-2;else if(v==='down')x.dir=2;let head=x.snake[0],r=Math.floor(head/8),c=head%8,n=v==='left'?head-1:v==='right'?head+1:v==='up'?head-8:v==='down'?head+8:head+1;if(n<0||n>=64||Math.abs(Math.floor(n/8)-r)>1||Math.abs(n%8-c)>1||x.snake.includes(n)){x.over=true}else{x.snake.unshift(n);if(n===x.food){x.score+=10;do{x.food=Math.floor(Math.random()*64)}while(x.snake.includes(x.food))}else x.snake.pop();if(x.snake.length>=25)x.over=true}}
  if(id==='pong'){x.score++;if(Math.random()<.16){x.over=true}else{x.round++;}}
- if(id==='simon'){if(v!==x.seq[x.step])x.over=true;else{x.step++;if(x.step===x.seq.length){x.score+=x.seq.length*10;if(x.seq.length>=10)x.over=true;else simonNext()}}}
+ if(id==='simon'){if(v!==x.seq[x.step])x.over=true;else{x.step++;if(x.step===x.seq.length){x.score+=x.seq.length*10;if(x.seq.length>=10)x.over=true;else{ simonNext();x.preview=true;setTimeout(()=>{if(mini.wave===x&&!x.over){x.preview=false;drawWave()}},1100)}}}}
  if(id==='bowling'){let knocked=Math.max(0,Math.min(x.pins,Math.floor(Math.random()*7)+2));x.pins-=knocked;x.total+=knocked;x.roll++;if(x.pins===0||x.roll>=2){x.frame++;x.roll=0;x.pins=10}if(x.frame>5)x.over=true}
  if(id==='minigolf'){let power=+v;x.strokes++;x.distance=Math.abs(x.distance-power);if(x.distance<=1||x.strokes>=5){x.score+=x.strokes<=2?30:x.strokes===3?20:10;x.hole++;x.strokes=0;x.distance=10;if(x.hole>5)x.over=true}}
  if(id==='penalty'){let goalie=Math.floor(Math.random()*3);if(+v!==goalie)x.goals++;x.kick++;if(x.kick>=5)x.over=true}
  if(id==='ski'){if(v==='left')x.lane=Math.max(0,x.lane-1);if(v==='right')x.lane=Math.min(2,x.lane+1);let obstacle=x.obstacles[x.gates]??1;if(x.lane===obstacle)x.score=Math.max(0,x.score-5);else x.score+=10;x.gates++;if(x.gates>=x.obstacles.length)x.over=true}
  if(id==='fishing'){if(!x.bite){x.bite=true;x.fish++;x.score+=Math.floor(Math.random()*20)+5}else{x.bite=false;x.cast++;if(x.cast>=5)x.over=true}}
  if(id==='color'){if(v===x.target)x.score+=10;else x.score=Math.max(0,x.score-5);x.round++;x.target=['RED','BLUE','GREEN','YELLOW'][Math.floor(Math.random()*4)];if(x.round>=10)x.over=true}
- if(id==='reaction'){if(x.wait){x.wait=false;x.start=Date.now();x.score=Math.floor(Math.random()*350)+150;x.round++;if(x.round>=3)x.over=true}else{x.round++;if(x.round>=3)x.over=true;x.wait=true}}
+ if(id==='reaction'){if(x.wait){x.over=true;x.falseStart=true}else if(x.ready){x.score+=Date.now()-x.start;x.round++;x.ready=false;if(x.round>=3)x.over=true;else{x.wait=true;setTimeout(()=>{if(mini.wave===x&&!x.over){x.wait=false;x.ready=true;x.start=Date.now();drawWave()}},1400+Math.random()*2200)}}}
  drawWave();
 }
 function drawWave(){
  const x=mini.wave,id=x.id;let body='',actions='';
  if(id==='snake'){body='<div class="wave-snake">'+Array.from({length:64},(_,i)=>'<span class="'+(x.snake.includes(i)?'snake-part':i===x.food?'snake-food':'')+'">'+(x.snake[0]===i?'🐍':i===x.food?'🍎':'')+'</span>').join('')+'</div><div class="wave-controls"><button class="mini-btn" data-wave="up">⬆️</button><button class="mini-btn" data-wave="left">⬅️</button><button class="mini-btn" data-wave="down">⬇️</button><button class="mini-btn" data-wave="right">➡️</button></div>';miniInfo('Score '+x.score+' · Guide the snake to the apple')}
  if(id==='pong'){body='<div class="wave-hero">🏓</div><div class="wave-big">RALLY '+x.score+'</div><button class="mini-btn wave-main" data-wave="hit">🏓 RETURN THE BALL</button>';miniInfo('Tap to return the ball. Keep the rally going!')}
- if(id==='simon'){body='<div class="simon-grid">'+['RED','BLUE','GREEN','YELLOW'].map((c,i)=>'<button class="simon-pad simon-'+c.toLowerCase()+'" data-wave="'+i+'">'+['🔴','🔵','🟢','🟡'][i]+'</button>').join('')+'</div>';miniInfo('Repeat the sequence · '+x.seq.length+' colors')}
+ if(id==='simon'){body='<div class="simon-grid">'+['RED','BLUE','GREEN','YELLOW'].map((c,i)=>'<button class="simon-pad simon-'+c.toLowerCase()+'" data-wave="'+i+'">'+['🔴','🔵','🟢','🟡'][i]+'</button>').join('')+'</div>';miniInfo(x.preview?'WATCH: '+x.seq.map(v=>['🔴','🔵','🟢','🟡'][v]).join('  '):'Repeat the sequence · '+x.seq.length+' colors · '+x.step+'/'+x.seq.length)}
  if(id==='bowling'){body='<div class="wave-hero">🎳</div><div class="wave-big">'+x.pins+' PINS LEFT</div><button class="mini-btn wave-main" data-wave="roll">🎳 ROLL BALL</button>';miniInfo('Frame '+Math.min(5,x.frame)+' · Total pins '+x.total)}
  if(id==='minigolf'){body='<div class="wave-hero">⛳</div><div class="wave-big">HOLE '+x.hole+' · '+x.distance+'m TO GO</div><div class="extra-options">'+[2,4,6,8,10].map(v=>'<button class="mini-btn" data-wave="'+v+'">POWER '+v+'</button>').join('')+'</div>';miniInfo('Strokes this hole: '+x.strokes)}
  if(id==='penalty'){body='<div class="wave-hero">⚽</div><div class="wave-big">'+x.goals+' GOALS / 5</div><div class="extra-options">'+['⬅️ LEFT','⬆️ CENTER','➡️ RIGHT'].map((v,i)=>'<button class="mini-btn" data-wave="'+i+'">'+v+'</button>').join('')+'</div>';miniInfo('Choose where to shoot · The keeper guesses!')}
  if(id==='ski'){body='<div class="wave-ski">'+['🟦','🟦','🟦'].map((v,i)=>'<button class="ski-lane '+(x.lane===i?'selected':'')+'" data-wave="'+(i===0?'left':i===2?'right':'stay')+'">'+(x.lane===i?'⛷️':v)+'<small>LANE '+(i+1)+'</small></button>').join('')+'</div><div class="wave-big">GATES '+x.gates+'/'+x.obstacles.length+'</div>';miniInfo('Dodge the hidden obstacles and pass the gates')}
  if(id==='fishing'){body='<div class="wave-hero">'+(x.bite?'🐟':'🎣')+'</div><div class="wave-big">'+(x.bite?'A FISH IS BITING!':'CAST YOUR LINE')+'</div><button class="mini-btn wave-main" data-wave="fish">'+(x.bite?'🎣 REEL IT IN':'🌊 CAST')+'</button>';miniInfo('Catch '+x.fish+' fish · Score '+x.score)}
  if(id==='color'){body='<div class="wave-big color-target">'+x.target+'</div><div class="extra-options">'+['RED','BLUE','GREEN','YELLOW'].map((c,i)=>'<button class="mini-btn color-'+c.toLowerCase()+'" data-wave="'+c+'">'+c+'</button>').join('')+'</div>';miniInfo('Round '+(x.round+1)+'/10 · Score '+x.score)}
- if(id==='reaction'){body='<div class="reaction-light '+(x.wait?'waiting':'ready')+'">'+(x.wait?'WAIT FOR GREEN':'TAP NOW!')+'</div><button class="mini-btn wave-main" data-wave="tap">'+(x.wait?'👀 WAIT':'🟢 TAP')+'</button>';miniInfo('Reaction round '+(x.round+1)+'/3')}
+ if(id==='reaction'){body='<div class="reaction-light '+(x.wait?'waiting':'ready')+'">'+(x.wait?'WAIT FOR GREEN':x.ready?'TAP NOW!':'GET READY…')+'</div><button class="mini-btn wave-main" data-wave="tap">'+(x.wait?'👀 WAIT':x.ready?'🟢 TAP':'…')+'</button>';miniInfo(x.falseStart?'False start!':x.wait?'Wait for the green signal…':'Reaction round '+(x.round+1)+'/3')}
  if(x.over){let result=id==='snake'?'GAME OVER · SCORE '+x.score:id==='pong'?'RALLY ENDED · '+x.score+' RETURNS':id==='simon'?'SEQUENCE MASTER · '+x.score+' POINTS':id==='bowling'?'TOTAL PINS · '+x.total:id==='minigolf'?'COURSE COMPLETE · '+x.score+' POINTS':id==='penalty'?'SHOOTOUT · '+x.goals+'/5 GOALS':id==='ski'?'SLOPE COMPLETE · '+x.score+' POINTS':id==='fishing'?'FISH CAUGHT · '+x.fish:id==='color'?'COLOR CHAMPION · '+x.score+' POINTS':'REACTION SCORE · '+x.score+' MS';body='<div class="extra-result">🏆 '+result+'</div>';actions='<button class="mini-btn" id="waveAgain">PLAY AGAIN</button>';miniInfo(result)}
  $('miniBody').innerHTML=body;$('miniActions').innerHTML=actions;
  $('miniBody').querySelectorAll('[data-wave]').forEach(b=>b.onclick=()=>waveAction(b.dataset.wave));
