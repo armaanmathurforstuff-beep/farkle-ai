@@ -348,11 +348,72 @@ body.theme-dark .score-chip,body.theme-dark .combos{background:#1d2a42;color:#e7
 <div class="dice-tray"><div class="dice-row" id="diceRow"></div><div class="turn-banner"><span id="turnName">YOUR TURN</span><span class="score-now">BANKED <b id="bankedNow">0</b></span></div><div class="game-controls"><button class="roll-btn" id="rollBtn">🎲 ROLL</button><button class="bank-btn" id="bankBtn" disabled>BANK ✓</button></div><div class="status" id="status">Roll all six dice to start!</div></div></div></section>
 <div class="modal-backdrop" id="modal"><div class="modal"><h2 id="modalTitle">FARKLE!</h2><p id="modalText"></p><button id="modalOk">CONTINUE</button></div></div>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script><style>
+/* AXR PLAY navigation and motion system */
+#axrGlobalBack{position:fixed;z-index:60;left:max(14px,calc(50vw - 470px));bottom:max(16px,env(safe-area-inset-bottom));border:1px solid #d7e7f0;border-radius:999px;padding:12px 18px;background:#fff;color:#3e6884;font:900 13px/1 'Nunito',system-ui,sans-serif;box-shadow:0 5px 18px #254b6426;display:flex;align-items:center;gap:8px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+#axrGlobalBack:hover{transform:translateY(-3px);box-shadow:0 9px 24px #254b6433;background:#f5fbff}
+#axrGlobalBack:active{transform:translateY(1px) scale(.97)}
+#axrGlobalBack[hidden]{display:none}
+.screen{will-change:opacity,transform}
+.screen.active{animation:axr-page-enter .26s cubic-bezier(.2,.75,.25,1) both}
+@keyframes axr-page-enter{from{opacity:0;transform:translateY(9px) scale(.995)}to{opacity:1;transform:translateY(0) scale(1)}}
+#miniGame .mini-top{position:sticky;top:8px;z-index:8;background:inherit}
+#miniGame .mini-back{min-width:92px}
+@media(max-width:600px){#axrGlobalBack{left:12px;bottom:max(12px,env(safe-area-inset-bottom));padding:11px 15px}}
+@media(prefers-reduced-motion:reduce){.screen.active{animation:none!important}#axrGlobalBack{transition:none!important}}
+</style>
+<script>
+(function(){
+ const app=document.querySelector('.app');
+ if(!app||$('axrGlobalBack'))return;
+ const back=document.createElement('button');
+ back.id='axrGlobalBack';back.type='button';back.innerHTML='<span aria-hidden="true">←</span><span>BACK</span>';
+ back.setAttribute('aria-label','Go back to the previous screen');
+ back.hidden=true;back.addEventListener('click',axrGoBack);
+ app.appendChild(back);
+ const miniExit=$('miniExit');
+ if(miniExit){miniExit.textContent='← BACK TO GAMES';miniExit.setAttribute('aria-label','Back to game collection')}
+ const miniHome=$('miniHome');
+ if(miniHome){miniHome.title='Go to home';miniHome.addEventListener('click',()=>{axrScreenHistory.length=0;screen('home',{replace:true})})}
+ ['profileBack','casinoBack','shopBack'].forEach(id=>{const b=$(id);if(b)b.onclick=()=>axrGoBack()});
+ const catalogBack=$('catalogBack');if(catalogBack)catalogBack.onclick=()=>axrGoBack();
+ const profileTop=$('profileTop'),settingsTop=$('settingsTop'),walletTop=$('walletTop');
+ if(profileTop)profileTop.setAttribute('aria-label','Open profile');
+ if(settingsTop)settingsTop.setAttribute('aria-label','Open settings');
+ if(walletTop)walletTop.setAttribute('aria-label','Open wallet');
+ window.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!$('modal')?.classList.contains('show')&&!e.repeat){
+   const active=document.querySelector('.screen.active')?.id;
+   if(active&&active!=='home'&&active!=='game'&&active!=='miniGame')axrGoBack();
+  }
+ });
+})();
+</script>
 <script>
 const $=id=>document.getElementById(id);let mode=1,difficulty=1,players=[],turn=0,dice=[],kept=[],turnPoints=0,hasRolled=false,needsKeep=false,hotDice=false,gameLocked=false,finalLeader=-1,finalTurns=0,aiTimer=null;
 const face=['','⚀','⚁','⚂','⚃','⚄','⚅'];const diffNames=['EASY','MEDIUM','HARD','IMPOSSIBLE'];const diffFaces=['🙂','😎','😈','🤯'];
-function screen(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));if(id==='profile'||id==='shop'||id==='casino'||id==='settings')renderSocial()}
+const axrScreenHistory=[];
+function screen(id,options={}){
+ const current=document.querySelector('.screen.active')?.id;
+ if(current&&current!==id&&!options.fromBack&&!options.replace){
+  axrScreenHistory.push(current);
+  if(axrScreenHistory.length>30)axrScreenHistory.shift();
+ }
+ if(options.fromBack&&axrScreenHistory.length)axrScreenHistory.pop();
+ document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));
+ document.body.dataset.screen=id;
+ const back=$('axrGlobalBack');
+ if(back)back.hidden=(id==='home'||id==='miniGame'||id==='game');
+ if(id==='profile'||id==='shop'||id==='casino'||id==='settings')renderSocial();
+}
+function axrGoBack(){
+ const current=document.querySelector('.screen.active')?.id;
+ if(current==='miniGame'){$('miniExit')?.click();return}
+ if(current==='game'){$('exitGame')?.click();return}
+ const previous=axrScreenHistory.pop();
+ if(previous){screen(previous,{replace:true,fromBack:true});return}
+ if(current!=='home')screen('home',{replace:true});
+}
 const SOCIAL_KEY='axrplay_social_v1';const cosmeticItems=[{id:'theme-lunar',name:'Lunar Night',type:'theme',price:120,desc:'Deep midnight colors.'},{id:'theme-sunset',name:'Sunset Glow',type:'theme',price:90,desc:'Warm sunset colors.'},{id:'theme-mint',name:'Mint Fresh',type:'theme',price:90,desc:'Fresh mint palette.'},{id:'theme-neon',name:'Neon Arcade',type:'theme',price:180,desc:'Dark neon gaming look.'},{id:'frame-gold',name:'Golden Ring',type:'frame',price:140,desc:'Gold profile picture ring.'},{id:'frame-cyan',name:'Electric Blue Ring',type:'frame',price:100,desc:'Bright blue profile ring.'},{id:'emoji-pack',name:'Extra Emoji Set',type:'emoji',price:75,desc:'Unlock extra avatars.'},{id:'tap-spark',name:'Tap Spark',type:'effect',price:110,desc:'Sparkling button accent.'}];let social={username:'Player',picture:'',avatar:'😎',coins:100,wins:0,losses:0,darkMode:false,lastDailyClaim:'',dailyStreak:0,activeWager:null,owned:['theme-default'],equipped:{theme:'theme-default',frame:'',effect:''}};try{const saved=JSON.parse(localStorage.getItem(SOCIAL_KEY)||'null');if(saved&&typeof saved==='object')social={...social,...saved,equipped:{...social.equipped,...(saved.equipped||{})}}}catch(e){}function saveSocial(){try{localStorage.setItem(SOCIAL_KEY,JSON.stringify(social))}catch(e){}renderSocial()}function awardSocialWin(amount=25){social.coins+=amount;social.wins++;saveSocial()}function recordSocialLoss(){social.losses++;saveSocial()}function renderSocial(){$('walletBalance').textContent=social.coins;$('casinoBalance').textContent=social.coins;$('darkMode').checked=!!social.darkMode;document.body.classList.toggle('theme-dark',!!social.darkMode);$('shopBalance').textContent=social.coins;$('profileCoins').textContent=social.coins;$('profileNamePreview').textContent=social.username;$('profileStats').textContent=social.wins+' wins · '+social.losses+' losses · '+(social.dailyStreak||0)+' day streak';const today=(d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))(new Date());const claimed=social.lastDailyClaim===today;$('dailyStatus').textContent=claimed?'You claimed today’s reward. Streak: '+(social.dailyStreak||0)+' days.':'Your next daily reward is ready! Current streak: '+(social.dailyStreak||0)+' days.';$('dailyRewardAmount').textContent='+'+(25+Math.min((social.dailyStreak||0)*5,50));$('claimDaily').disabled=claimed;$('claimDaily').textContent=claimed?'COME BACK TOMORROW':'CLAIM DAILY REWARD';$('profileUsername').value=social.username;$('profilePicture').value=social.picture||'';$('profileAvatarPreview').innerHTML=social.picture?'<img src="'+social.picture.replace(/"/g,'&quot;')+'" alt="Profile picture">':social.avatar;let frame=social.equipped.frame==='frame-gold'?'#e7b83f':social.equipped.frame==='frame-cyan'?'#26bde4':'#67b8dc';$('profileAvatarPreview').style.borderColor=frame;$('equippedCosmetics').textContent='Theme: '+(social.equipped.theme||'theme-default').replace('theme-','')+' · Frame: '+(social.equipped.frame||'Default');$('avatarChoices').innerHTML=['😎','🐸','🐼','🦊','🐱','👾','🤖','🐲'].map(v=>'<button type="button" data-avatar="'+v+'" class="'+(social.avatar===v?'active':'')+'">'+v+'</button>').join('');$('avatarChoices').querySelectorAll('[data-avatar]').forEach(b=>b.onclick=()=>{social.avatar=b.dataset.avatar;social.picture='';saveSocial()});document.body.classList.remove('theme-lunar','theme-sunset','theme-mint','theme-neon');document.body.classList.toggle('theme-dark',!!social.darkMode);if(social.equipped.theme&&social.equipped.theme!=='theme-default')document.body.classList.add(social.equipped.theme);$('cosmeticGrid').innerHTML=cosmeticItems.map(c=>{let owned=social.owned.includes(c.id),equipped=Object.values(social.equipped).includes(c.id);return '<div class="cosmetic-item"><strong>'+c.name+'</strong><small>'+c.desc+' · 🪙 '+c.price+'</small><button data-cosmetic="'+c.id+'">'+(equipped?'EQUIPPED':owned?'EQUIP':'BUY')+'</button></div>'}).join('');$('cosmeticGrid').querySelectorAll('[data-cosmetic]').forEach(b=>b.onclick=()=>useCosmetic(b.dataset.cosmetic))}function settleCasinoWager(won,gameName,tie=false){const w=social.activeWager;if(!w)return;social.activeWager=null;if(tie){social.coins+=w.amount;$('casinoResult').textContent='🤝 TIE GAME — your '+w.amount.toLocaleString()+' coin wager was refunded.';}else if(won){const payout=w.amount*2;social.coins+=payout;$('casinoResult').textContent='🎉 YOU WON! '+gameName+' paid '+payout.toLocaleString()+' coins (2× your wager).';}else{$('casinoResult').textContent='Game over — your '+w.amount.toLocaleString()+' coin wager was lost. Try another round!';}saveSocial();}function useCosmetic(id){const c=cosmeticItems.find(x=>x.id===id);if(!c)return;if(!social.owned.includes(id)){if(social.coins<c.price){$('casinoResult').textContent='Not enough coins yet. Win more games to earn coins!';return}social.coins-=c.price;social.owned.push(id)}if(c.type==='theme')social.equipped.theme=id;else if(c.type==='frame')social.equipped.frame=id;else social.equipped.effect=id;saveSocial()}$('claimDaily').onclick=()=>{const d=new Date(),today=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');if(social.lastDailyClaim===today)return;const y=new Date(d);y.setDate(y.getDate()-1);const yesterday=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');social.dailyStreak=social.lastDailyClaim===yesterday?(social.dailyStreak||0)+1:1;const reward=25+Math.min((social.dailyStreak-1)*5,50);social.lastDailyClaim=today;social.coins+=reward;saveSocial();$('dailyStatus').textContent='Daily reward claimed! Your streak is '+social.dailyStreak+' days.';$('dailyRewardAmount').textContent='+'+reward;$('claimDaily').disabled=true;$('claimDaily').textContent='COME BACK TOMORROW';};$('saveProfile').onclick=()=>{let n=$('profileUsername').value.trim().replace(/[<>]/g,'').slice(0,18);if(!n){$('profileNamePreview').textContent='Choose a username first';return}social.username=n;social.picture=$('profilePicture').value.trim();saveSocial()};$('casinoStart').onclick=()=>{const id=$('casinoGame').value,bet=Math.floor(+$('casinoBet').value);if(social.activeWager){$('casinoResult').textContent='Finish or leave your current wagered game first.';return}if(!Number.isSafeInteger(bet)||bet<1||bet>social.coins){$('casinoResult').textContent='Enter a whole-number wager between 1 and your available coins.';return}const game=gameLibrary.find(g=>g.id===id);if(!game||!game.players.includes(1)){$('casinoResult').textContent='That game is not available in solo casino mode.';return}social.coins-=bet;social.activeWager={amount:bet,game:id};saveSocial();mode=1;$('casinoResult').textContent='Wager placed: '+bet+' coins. Win to receive '+(bet*2)+' coins.';if(id==='farkle'){screen('intro')}else{launchMini(id)}};function modal(title,msg,cb){$('modalTitle').textContent=title;$('modalText').textContent=msg;$('modal').classList.add('show');$('modalOk').onclick=()=>{$('modal').classList.remove('show');if(cb)cb()}}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=+b.dataset.mode;renderCatalog();screen('catalog')});document.addEventListener('click',e=>{const modeButton=e.target.closest&&e.target.closest('[data-mode]');if(modeButton){e.preventDefault();mode=+modeButton.dataset.mode;renderCatalog();screen('catalog');return}const gameButton=e.target.closest&&e.target.closest('[data-game]');if(gameButton){e.preventDefault();showGameDetails(gameButton.dataset.game)}},true);
 $('teamMode').onclick=()=>{mode=4;renderCatalog();screen('catalog')};$('partyMode').onclick=()=>screen('party');$('partyFarkle').onclick=()=>{mode=4;showGameDetails('farkle')};$('catalogBack').onclick=()=>screen('home');
