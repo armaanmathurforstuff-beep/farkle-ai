@@ -624,7 +624,7 @@ function loveNextTurn(){
  if(loveLiving()<=1||g.deck.length===0){loveEndRound();return;}
  let n=g.turn;
  do{n=(n+1)%g.players.length;}while(!g.players[n].alive);
- g.turn=n;const drawn=g.deck.pop();if(drawn!==undefined)loveCurrent().hand.push(drawn);g.drawn=null;loveCurrent().protected=false;g.peek=null;
+ g.turn=n;const drawn=g.deck.pop();if(drawn!==undefined)loveCurrent().hand.push(drawn);g.drawn=null;loveCurrent().protected=false;
  g.lastMessage=loveCurrent().name+' draws a card. Choose one to play.';
  loveDraw();
  if(mini.humanPlayers===1&&g.turn!==0)setTimeout(loveAITurn,650);
@@ -650,7 +650,7 @@ function loveChooseTarget(excludeCurrent=true){
  return g.players.map((p,i)=>({p,i})).filter(x=>x.p.alive&&(!excludeCurrent||x.i!==g.turn)&&!x.p.protected);
 }
 function lovePlay(card,target,guess){
- const g=mini.love,p=loveCurrent();
+ const g=mini.love,p=loveCurrent();g.peek=null;
  if(g.roundOver||!p.alive||!p.hand.includes(card))return;
  if(p.hand.includes(7)&&(p.hand.includes(5)||p.hand.includes(6))&&card!==7){g.lastMessage='You must play the Countess when holding the King or Prince.';loveDraw();return;}
  p.hand.splice(p.hand.indexOf(card),1);
@@ -689,6 +689,7 @@ function lovePlay(card,target,guess){
  }
  g.lastMessage=msg;
  if(loveLiving()<=1||g.deck.length===0){loveEndRound();return;}
+ if(card===2){loveDraw();setTimeout(loveNextTurn,1800);return;}
  loveNextTurn();
 }
 function loveAITurn(){
@@ -696,8 +697,10 @@ function loveAITurn(){
  const p=loveCurrent();if(!p.alive)return;
  const cards=p.hand.slice();
  let play;
- if(cards.includes(7)&&(cards.includes(5)||cards.includes(6)))play=7;
- else {
+ const available=loveChooseTarget();
+ if(!available.length&&cards.some(c=>[1,2,3,6].includes(c)))play=cards.find(c=>![1,2,3,6,8].includes(c))||cards[0];
+ if(!play&&cards.includes(7)&&(cards.includes(5)||cards.includes(6)))play=7;
+ else if(!play){
   const choices=cards.slice().sort((a,b)=>a-b);
   // Keep the most valuable card; prefer using risky or low-impact cards.
   play=choices[0];
@@ -722,7 +725,7 @@ function loveDraw(){
  const tokenLine=g.players.map((x,i)=>'<span class="love-token '+(i===g.turn?'current':'')+(x.alive?'':' out')+'">'+x.name+' · '+x.tokens+' 💗'+(x.alive?'':' · OUT')+'</span>').join('');
  const cardButtons=cards.map((c,i)=>'<button class="love-card '+(c===8?'princess':'')+'" data-lcard="'+c+'" '+(!human||g.roundOver?'disabled':'')+'><span class="love-number">'+c+'</span><span class="love-icon">'+loveEmojis[c]+'</span><b>'+loveNames[c]+'</b><small>'+loveText[c]+'</small></button>').join('');
  const backs=g.players.map((x,i)=>'<div class="love-player '+(i===g.turn?'active':'')+(x.alive?'':' eliminated')+'"><b>'+x.name+'</b><span>'+(x.alive?'🂠 '+x.hand.length+' card'+(x.hand.length===1?'':'s'):'ELIMINATED')+'</span></div>').join('');
- $('miniBody').innerHTML='<div class="love-score">'+tokenLine+'</div><div class="love-table"><div class="love-rivals">'+backs+'</div><div class="love-deck">🂠 <b>'+g.deck.length+'</b><small>cards left</small></div><div class="love-message">'+g.lastMessage+'</div>'+(g.peek&&g.peek.viewer===g.turn?'<div class="love-peek">👀 '+g.players[g.peek.target].name+' has '+loveEmojis[g.peek.card]+' '+loveNames[g.peek.card]+' ('+g.peek.card+')</div>':'')+(g.roundOver?'<div class="love-round-result">🏆 '+g.lastMessage+'<div class="love-next">'+(g.matchOver?'MATCH COMPLETE':'Ready for another round?')+'</div></div>':'')+'<div class="love-hand-label">'+(human?'YOUR HAND — choose a card to play': 'COMPUTER TURN')+'</div><div class="love-hand">'+(human?cardButtons:'<div class="love-hidden-hand">🤖 The computer is choosing…</div>')+'</div><div class="love-target-area" id="loveTargets" hidden><b>Choose a target</b><div class="love-targets">'+targetButtons+'</div></div><div class="love-guess-area" id="loveGuess" hidden><b>Choose the Guard’s guess</b><div class="love-guesses">'+[2,3,4,5,6,7,8].map(n=>'<button class="love-target" data-guess="'+n+'">'+n+' · '+loveNames[n]+'</button>').join('')+'</div></div></div>';
+ $('miniBody').innerHTML='<div class="love-score">'+tokenLine+'</div><div class="love-table"><div class="love-rivals">'+backs+'</div><div class="love-deck">🂠 <b>'+g.deck.length+'</b><small>cards left</small></div><div class="love-message">'+g.lastMessage+'</div>'+(g.peek&&g.peek.viewer===g.turn&&(mini.humanPlayers!==1||g.turn===0)?'<div class="love-peek">👀 You saw '+g.players[g.peek.target].name+' holding '+loveEmojis[g.peek.card]+' '+loveNames[g.peek.card]+' ('+g.peek.card+').</div>':'')+(g.roundOver?'<div class="love-round-result">🏆 '+g.lastMessage+'<div class="love-next">'+(g.matchOver?'MATCH COMPLETE':'Ready for another round?')+'</div></div>':'')+'<div class="love-hand-label">'+(human?'YOUR HAND — choose a card to play': 'COMPUTER TURN')+'</div><div class="love-hand">'+(human?cardButtons:'<div class="love-hidden-hand">🤖 The computer is choosing…</div>')+'</div><div class="love-target-area" id="loveTargets" hidden><b>Choose a target</b><div class="love-targets">'+targetButtons+'</div></div><div class="love-guess-area" id="loveGuess" hidden><b>Choose the Guard’s guess</b><div class="love-guesses">'+[2,3,4,5,6,7,8].map(n=>'<button class="love-target" data-guess="'+n+'">'+n+' · '+loveNames[n]+'</button>').join('')+'</div></div></div>';
  $('miniActions').innerHTML=g.roundOver?'<button class="mini-btn" id="loveAgain">'+(g.matchOver?'NEW MATCH':'NEXT ROUND')+'</button>':'<span class="player-pill">Round '+(g.players.reduce((n,x)=>n+x.tokens,0)+1)+'</span><span class="player-pill">First to '+(g.players.length===2?7:g.players.length===3?5:4)+' tokens</span>';
  const pending={card:null,target:undefined};
  $('miniBody').querySelectorAll('[data-lcard]').forEach(b=>b.onclick=()=>{
