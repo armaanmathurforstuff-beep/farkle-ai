@@ -410,7 +410,7 @@ function axrGoBack(){
  const current=document.querySelector('.screen.active')?.id;
  if(current==='miniGame'){$('miniExit')?.click();return}
  if(current==='game'){$('exitGame')?.click();return}
- const previous=axrScreenHistory.pop();
+ const previous=axrScreenHistory[axrScreenHistory.length-1];
  if(previous){screen(previous,{replace:true,fromBack:true});return}
  if(current!=='home')screen('home',{replace:true});
 }
