@@ -356,7 +356,7 @@ $('difficulty').oninput=e=>{difficulty=+e.target.value;$('difficultyName').textC
 $('playGame').onclick=startGame;
 $('shareBtn').onclick=async()=>{let data={title:'AXR PLAY',text:'Come play Farkle with me on AXR PLAY!',url:location.href};if(navigator.share){try{await navigator.share(data)}catch(e){}}else{try{await navigator.clipboard.writeText(location.href);modal('LINK COPIED','Share the AXR PLAY link with your friends!')}catch(e){modal('AXR PLAY','Invite your friends to play together!')}}};
 $('removeAds').onclick=()=>modal('AXR PLAY','A clean, family-friendly game hub. Premium extras are coming soon.');
-$('restore').onclick=()=>{['vibration','sound','leftBlue'].forEach(id=>$(id).checked=id!=='leftBlue');$('leftRed').checked=false;$('volume').value=55;$('resolution').value='Auto';$('fps').value='60 FPS';$('language').value='System';modal('SETTINGS RESTORED','Your settings are back to their defaults.')};
+$('restore').onclick=()=>{['vibration','sound','leftBlue'].forEach(id=>$(id).checked=id!=='leftBlue');$('leftRed').checked=false;$('darkMode').checked=false;social.darkMode=false;saveSocial();$('volume').value=55;$('resolution').value='Auto';$('fps').value='60 FPS';$('language').value='System';modal('SETTINGS RESTORED','Your settings are back to their defaults.')};
 
 // AXR PLAY game library: each title appears only in player counts it supports.
 const gameLibrary=[
@@ -1143,5 +1143,27 @@ function loveDraw(){
 
 
 .daily-card{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 14px}.daily-card h2{margin:0 0 4px;color:#426b87}.daily-card p{margin:0;color:#7e98aa;font-size:13px;font-weight:800}.daily-reward{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:68px;min-height:68px;border-radius:20px;background:#fff3c9;color:#a87513}.daily-reward strong{font-size:25px;line-height:1}.daily-reward small{font-size:9px;font-weight:1000;letter-spacing:.12em}.daily-card button{grid-column:1/-1}.daily-card button:disabled{opacity:.55;cursor:not-allowed}.theme-dark .daily-card h2{color:#edf2ff}.theme-dark .daily-card p{color:#aab8d2}.theme-dark .daily-reward{background:#3b3450;color:#ffe09a}
+
+/* Dark-mode coverage for every major surface, including the mini-game room. */
+body.theme-dark .page-title{color:#e6edff;border-color:#26344e}
+body.theme-dark .social-page,body.theme-dark .settings-wrap{background:#111a2b}
+body.theme-dark .social-card,body.theme-dark .settings-card{background:#19253a;color:#e7ecf7;border:1px solid #2a3a56;box-shadow:0 5px 0 #10192a}
+body.theme-dark .social-card h2,body.theme-dark .social-card strong,body.theme-dark .setting{color:#e7ecf7}
+body.theme-dark .social-card p,body.theme-dark .legal,body.theme-dark .fine-print{color:#aab8d2}
+body.theme-dark .social-card input,body.theme-dark .social-card select{background:#101a2c;color:#edf2ff;border:1px solid #3a4d6d}
+body.theme-dark .social-back,body.theme-dark .mini-btn{background:#293b58;color:#edf2ff;box-shadow:0 3px 0 #17243a}
+body.theme-dark .modal{background:#1b2940;color:#e7ecf7;box-shadow:0 10px 0 #10192a}
+body.theme-dark .modal h2{color:#edf2ff}
+body.theme-dark .modal p{color:#b5c3d8}
+body.theme-dark #miniGame .mini-wrap{background:#19253a;border-color:#2a3a56;box-shadow:0 8px 0 #10192a,0 16px 40px #050a1640}
+body.theme-dark #miniGame .mini-brand,body.theme-dark #miniGame .mini-heading h2{color:#edf2ff}
+body.theme-dark #miniGame .mini-info,body.theme-dark #miniGame .board-note,body.theme-dark #miniGame .player-pill{background:#24344e;color:#c6d3e8}
+body.theme-dark #miniGame #miniActions{border-color:#2a3a56}
+body.theme-dark .battle-panel,body.theme-dark .love-table,body.theme-dark .love-message,body.theme-dark .love-player,body.theme-dark .love-card{background:#202f49;color:#e7ecf7;border-color:#3b506e}
+body.theme-dark .battle-status,body.theme-dark .love-target-area,body.theme-dark .love-guess-area{background:#24344e;color:#d5e0f0;border-color:#3b506e}
+body.theme-dark .battle-grid{background:#243e57;border-color:#3b5875}
+body.theme-dark .battle-cell{background:#304b66;border-color:#45627e;color:#f2f6ff}
+body.theme-dark .love-token{background:#263650;color:#f1d6e0;border-color:#67475a}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 </body></html>
