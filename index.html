@@ -665,7 +665,7 @@ function lovePlay(card,target,guess){
   else msg+='The guess was wrong.';
  }else if(card===2){
   if(!valid()){msg+='There was no eligible rival to inspect, so the effect is skipped.';}
-  else g.peek={viewer:g.turn,target,card:g.players[target].hand[0]};msg+='You secretly inspected '+g.players[target].name+'’s hand.';
+  else {g.peek={viewer:g.turn,target,card:g.players[target].hand[0]};msg+='You secretly inspected '+g.players[target].name+'’s hand.';}
  }else if(card===3){
   if(!valid()){msg+='There was no eligible rival to compare with, so the effect is skipped.';}
   else {const a=p.hand[0],b=g.players[target].hand[0];
