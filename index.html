@@ -253,7 +253,8 @@ const gameLibrary=[
  {id:'deal',name:'MONOPOLY DEAL',art:'🏦',players:[1,2,3,4],live:true,desc:'Collect property sets and use action cards to get rich.'},
  {id:'chess',name:'CHESS',art:'♟️',players:[1,2],live:true,desc:'Classic strategy chess · Play against computer or a friend.'},
  {id:'battleship',name:'BATTLESHIP',art:'🚢',players:[1,2],live:true,desc:'Sink the hidden fleet · Play against computer or a friend.'},
- {id:'checkers',name:'CHECKERS',art:'🔴⚫',players:[1,2],live:true,desc:'Classic draughts · Play against AI or pass-and-play.'}
+ {id:'checkers',name:'CHECKERS',art:'🔴⚫',players:[1,2],live:true,desc:'Classic draughts · Play against AI or pass-and-play.'},
+ {id:'loveletter',name:'LOVE LETTER',art:'💌',players:[1,2,3,4],live:true,desc:'A quick strategy card game · Outsmart rivals and win the round.'}
 ];
 function renderCatalog(){
  const title=mode===1?'1 PLAYER GAMES':mode+' PLAYER GAMES';
@@ -308,9 +309,9 @@ function showGameDetails(id){
 }
 function launchMini(id){
  mini={id,turn:0,scores:Array.from({length:(mode===1&&['row','quiz','potato','emoji','dice','target','uno','deal'].includes(id))?2:mode},()=>0),players:(mode===1&&['row','quiz','potato','emoji','dice','target','uno','deal'].includes(id))?2:mode,board:[],over:false,humanPlayers:mode};$('miniGame').className='screen active mini-game mini-game-'+id;
- const names={chess:'CHESS',battleship:'BATTLESHIP',checkers:'CHECKERS',uno:'UNO',deal:'MONOPOLY DEAL',fruits:'5 FRUITS',row:'5 IN A ROW',reflex:'REFLEX RACE',goose:'GOOSE',memory:'MEMORY MATCH',number:'NUMBER RUSH',tap:'TAP BLITZ',quiz:'PARTY QUIZ',potato:'HOT POTATO',emoji:'EMOJI SHOWDOWN',dice:'DICE DASH',target:'TARGET 21'};
+ const names={loveletter:'LOVE LETTER',chess:'CHESS',battleship:'BATTLESHIP',checkers:'CHECKERS',uno:'UNO',deal:'MONOPOLY DEAL',fruits:'5 FRUITS',row:'5 IN A ROW',reflex:'REFLEX RACE',goose:'GOOSE',memory:'MEMORY MATCH',number:'NUMBER RUSH',tap:'TAP BLITZ',quiz:'PARTY QUIZ',potato:'HOT POTATO',emoji:'EMOJI SHOWDOWN',dice:'DICE DASH',target:'TARGET 21'};
  $('miniTitle').textContent=names[id];screen('miniGame');
- if(id==='chess')initChess();if(id==='battleship')initBattleship();if(id==='checkers')initCheckers();if(id==='uno')initUno();if(id==='deal')initDeal();if(id==='fruits')initFruits();if(id==='row')initRow();if(id==='reflex')initReflex();if(id==='goose')initGoose();if(id==='memory')initMemory();if(id==='number')initNumber();if(id==='tap')initTap();if(id==='quiz')initQuiz();if(id==='potato')initPotato();if(id==='emoji')initEmoji();if(id==='dice')initDiceDash();if(id==='target')initTarget21();
+ if(id==='loveletter')initLoveLetter();if(id==='chess')initChess();if(id==='battleship')initBattleship();if(id==='checkers')initCheckers();if(id==='uno')initUno();if(id==='deal')initDeal();if(id==='fruits')initFruits();if(id==='row')initRow();if(id==='reflex')initReflex();if(id==='goose')initGoose();if(id==='memory')initMemory();if(id==='number')initNumber();if(id==='tap')initTap();if(id==='quiz')initQuiz();if(id==='potato')initPotato();if(id==='emoji')initEmoji();if(id==='dice')initDiceDash();if(id==='target')initTarget21();
 }
 function miniInfo(t){$('miniInfo').textContent=t}
 function pipDie(v){return '<span class="real-die" data-v="'+v+'">'+Array.from({length:9},(_,i)=>'<i class="pip pip-'+(i+1)+'"></i>').join('')+'</span>'}
@@ -583,11 +584,168 @@ function checkersAI(){
  checkersApply(ranked[0].m);
 }
 
+
+/* LOVE LETTER — compact 2–4 player implementation */
+const loveNames={1:'Guard',2:'Priest',3:'Baron',4:'Handmaid',5:'Prince',6:'King',7:'Countess',8:'Princess'};
+const loveEmojis={1:'🛡️',2:'🙏',3:'⚔️',4:'🕊️',5:'👑',6:'🤝',7:'💍',8:'👸'};
+const loveText={
+ 1:'Name a card (2–8). If the chosen player holds it, they are eliminated.',
+ 2:'Privately look at another player’s hand.',
+ 3:'Compare hands with another player. The lower card is eliminated.',
+ 4:'You cannot be chosen by card effects until your next turn.',
+ 5:'Choose a player (even yourself) to discard their hand and draw a new card.',
+ 6:'Trade hands with another living player.',
+ 7:'If you hold the King or Prince with this card, you must play the Countess.',
+ 8:'If you discard the Princess, you are eliminated.'
+};
+function loveDeck(){
+ const d=[1,1,1,1,1,2,2,3,3,4,4,5,5,6,7,8];
+ for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}
+ return d;
+}
+function lovePlayerCount(){return mini.humanPlayers===1?2:mini.humanPlayers;}
+function loveInitRound(){
+ const count=lovePlayerCount(),deck=loveDeck();
+ const removed= count===2 ? deck.splice(0,3) : deck.splice(0,1);
+ const visible=count===2?deck.splice(0,1):[];
+ const players=Array.from({length:count},(_,i)=>({name:mini.humanPlayers===1?(i===0?'YOU':'COMPUTER'):'PLAYER '+(i+1),hand:[deck.pop()],alive:true,protected:false,tokens:mini.love?mini.love.players[i].tokens:0,eliminatedBy:''}));
+ mini.love={deck,players,removed,visible,turn:0,drawn:null,roundOver:false,matchOver:false,lastMessage:'Draw a card, then choose one card to play.',peek:null,history:[]};
+ loveDraw();
+}
+function initLoveLetter(){
+ const count=lovePlayerCount();
+ mini.love={players:Array.from({length:count},()=>({tokens:0}))};
+ loveInitRound();
+}
+function loveCurrent(){return mini.love.players[mini.love.turn];}
+function loveLiving(){return mini.love.players.filter(p=>p.alive).length;}
+function loveNextTurn(){
+ const g=mini.love;
+ if(loveLiving()<=1||g.deck.length===0){loveEndRound();return;}
+ let n=g.turn;
+ do{n=(n+1)%g.players.length;}while(!g.players[n].alive);
+ g.turn=n;g.drawn=g.deck.pop();loveCurrent().protected=false;g.peek=null;
+ g.lastMessage=loveCurrent().name+' draws a card. Choose one to play.';
+ loveDraw();
+ if(mini.humanPlayers===1&&g.turn!==0)setTimeout(loveAITurn,650);
+}
+function loveEndRound(){
+ const g=mini.love;if(g.roundOver)return;
+ g.roundOver=true;
+ const alive=g.players.map((p,i)=>({p,i})).filter(x=>x.p.alive);
+ let winner=alive.length===1?alive[0].i:-1;
+ if(winner<0){
+  let high=-1;
+  g.players.forEach((p,i)=>{if(p.alive){const v=Math.max(...p.hand);if(v>high){high=v;winner=i;}else if(v===high)winner=-1;}});
+ }
+ if(winner>=0){g.players[winner].tokens++;g.lastMessage=g.players[winner].name+' wins the round with '+loveNames[Math.max(...g.players[winner].hand)]+'!';}
+ else g.lastMessage='The round is a tie — no token awarded.';
+ const target=g.players.length===2?7:g.players.length===3?5:4;
+ const champ=g.players.findIndex(p=>p.tokens>=target);
+ if(champ>=0){g.matchOver=true;g.lastMessage=g.players[champ].name+' wins the match with '+g.players[champ].tokens+' tokens!';}
+ loveDraw();
+}
+function loveChooseTarget(excludeCurrent=true){
+ const g=mini.love;
+ return g.players.map((p,i)=>({p,i})).filter(x=>x.p.alive&&(!excludeCurrent||x.i!==g.turn)&&!x.p.protected);
+}
+function lovePlay(card,target,guess){
+ const g=mini.love,p=loveCurrent();
+ if(g.roundOver||!p.alive||!p.hand.includes(card))return;
+ if(p.hand.includes(7)&&(p.hand.includes(5)||p.hand.includes(6))&&card!==7){g.lastMessage='You must play the Countess when holding the King or Prince.';loveDraw();return;}
+ p.hand.splice(p.hand.indexOf(card),1);
+ g.history.push({player:g.turn,card});
+ let msg=p.name+' played '+loveNames[card]+'. ';
+ const valid=()=>target!==undefined&&target!==g.turn&&g.players[target]&&g.players[target].alive&&!g.players[target].protected;
+ const eliminate=(idx,reason)=>{g.players[idx].alive=false;g.players[idx].eliminatedBy=reason;g.players[idx].protected=false;};
+ if(card===1){
+  if(!valid()||guess<2||guess>8){p.hand.push(card);g.history.pop();g.lastMessage='Choose an unprotected rival and guess a card from 2 to 8.';loveDraw();return;}
+  if(g.players[target].hand[0]===guess){eliminate(target,'Guard');msg+=g.players[target].name+' was holding '+loveNames[guess]+' and is out!';}
+  else msg+='The guess was wrong.';
+ }else if(card===2){
+  if(!valid()){p.hand.push(card);g.history.pop();g.lastMessage='Choose an unprotected rival to inspect.';loveDraw();return;}
+  g.peek={viewer:g.turn,target,card:g.players[target].hand[0]};msg+='You secretly inspected '+g.players[target].name+'’s hand.';
+ }else if(card===3){
+  if(!valid()){p.hand.push(card);g.history.pop();g.lastMessage='Choose an unprotected rival to compare with.';loveDraw();return;}
+  const a=p.hand[0],b=g.players[target].hand[0];
+  if(a<b){eliminate(g.turn,'Baron');msg+='Your card was lower. You are eliminated!';}
+  else if(b<a){eliminate(target,'Baron');msg+=g.players[target].name+' had the lower card and is out!';}
+  else msg+='It is a tie. Nobody is eliminated.';
+ }else if(card===4){
+  p.protected=true;msg+='You are protected until your next turn.';
+ }else if(card===5){
+  if(target===undefined||!g.players[target]||!g.players[target].alive||g.players[target].protected){p.hand.push(card);g.history.pop();g.lastMessage='Choose any living, unprotected player (including yourself).';loveDraw();return;}
+  const victim=g.players[target];const discarded=victim.hand[0];victim.hand=[];
+  if(discarded===8){eliminate(target,'Princess');msg+=victim.name+' discarded the Princess and is eliminated!';}
+  else if(g.deck.length){victim.hand.push(g.deck.pop());msg+=victim.name+' discarded a card and drew a new one.';}
+  else {victim.hand.push(discarded);msg+='The deck is empty; the hand stays.';}
+ }else if(card===6){
+  if(!valid()){p.hand.push(card);g.history.pop();g.lastMessage='Choose an unprotected rival to trade hands with.';loveDraw();return;}
+  [p.hand[0],g.players[target].hand[0]]=[g.players[target].hand[0],p.hand[0]];msg+='You traded hands with '+g.players[target].name+'.';
+ }else if(card===7){
+  msg+='No extra effect.';
+ }else if(card===8){
+  eliminate(g.turn,'Princess');msg+='You discarded the Princess and are eliminated!';
+ }
+ g.lastMessage=msg;
+ if(loveLiving()<=1||g.deck.length===0){loveEndRound();return;}
+ loveNextTurn();
+}
+function loveAITurn(){
+ const g=mini.love;if(!g||g.roundOver||g.turn===0||mini.humanPlayers!==1)return;
+ const p=loveCurrent();if(!p.alive)return;
+ const hand=p.hand[0],drawn=g.drawn,cards=[hand,drawn];
+ let play;
+ if(cards.includes(7)&&(cards.includes(5)||cards.includes(6)))play=7;
+ else {
+  const choices=cards.slice().sort((a,b)=>a-b);
+  // Keep the most valuable card; prefer using risky or low-impact cards.
+  play=choices[0];
+  if(choices.includes(1)&&Math.random()<.72)play=1;
+  if(choices.includes(4))play=4;
+  if(choices.includes(5)&&Math.random()<.65)play=5;
+  if(choices.includes(8)&&choices.length>1)play=choices.find(c=>c!==8);
+ }
+ let targets=loveChooseTarget();
+ if(play===5){const self=p.hand[0]===8?0:(Math.random()<.25?g.turn:targets.length?targets[Math.floor(Math.random()*targets.length)].i:g.turn);targets=[{i:self,p:g.players[self]}];}
+ const target=targets.length?targets[Math.floor(Math.random()*targets.length)].i:undefined;
+ let guess=2+Math.floor(Math.random()*7);
+ if(play===1&&target!==undefined){const rival=g.players[target];if(rival.hand[0]>=5&&Math.random()<.55)guess=rival.hand[0];}
+ lovePlay(play,target,guess);
+}
+function loveDraw(){
+ const g=mini.love;if(!g)return;
+ const p=loveCurrent(),cards=p.hand.concat(g.drawn===null?[]:[g.drawn]);
+ const human=mini.humanPlayers!==1||g.turn===0;
+ const targetList=loveChooseTarget();
+ const targetButtons=targetList.map(x=>'<button class="love-target" data-ltarget="'+x.i+'">'+x.p.name+'</button>').join('');
+ const tokenLine=g.players.map((x,i)=>'<span class="love-token '+(i===g.turn?'current':'')+(x.alive?'':' out')+'">'+x.name+' · '+x.tokens+' 💗'+(x.alive?'':' · OUT')+'</span>').join('');
+ const cardButtons=cards.map((c,i)=>'<button class="love-card '+(c===8?'princess':'')+'" data-lcard="'+c+'" '+(!human||g.roundOver?'disabled':'')+'><span class="love-number">'+c+'</span><span class="love-icon">'+loveEmojis[c]+'</span><b>'+loveNames[c]+'</b><small>'+loveText[c]+'</small></button>').join('');
+ const backs=g.players.map((x,i)=>'<div class="love-player '+(i===g.turn?'active':'')+(x.alive?'':' eliminated')+'"><b>'+x.name+'</b><span>'+(x.alive?'🂠 '+x.hand.length+' card'+(x.hand.length===1?'':'s'):'ELIMINATED')+'</span></div>').join('');
+ $('miniBody').innerHTML='<div class="love-score">'+tokenLine+'</div><div class="love-table"><div class="love-rivals">'+backs+'</div><div class="love-deck">🂠 <b>'+g.deck.length+'</b><small>cards left</small></div><div class="love-message">'+g.lastMessage+'</div>'+(g.peek&&g.peek.viewer===g.turn?'<div class="love-peek">👀 '+g.players[g.peek.target].name+' has '+loveEmojis[g.peek.card]+' '+loveNames[g.peek.card]+' ('+g.peek.card+')</div>':'')+(g.roundOver?'<div class="love-round-result">🏆 '+g.lastMessage+'<div class="love-next">'+(g.matchOver?'MATCH COMPLETE':'Ready for another round?')+'</div></div>':'')+'<div class="love-hand-label">'+(human?'YOUR HAND — choose a card to play': 'COMPUTER TURN')+'</div><div class="love-hand">'+(human?cardButtons:'<div class="love-hidden-hand">🤖 The computer is choosing…</div>')+'</div><div class="love-target-area" id="loveTargets" hidden><b>Choose a target</b><div class="love-targets">'+targetButtons+'</div></div><div class="love-guess-area" id="loveGuess" hidden><b>Choose the Guard’s guess</b><div class="love-guesses">'+[2,3,4,5,6,7,8].map(n=>'<button class="love-target" data-guess="'+n+'">'+n+' · '+loveNames[n]+'</button>').join('')+'</div></div></div>';
+ $('miniActions').innerHTML=g.roundOver?'<button class="mini-btn" id="loveAgain">'+(g.matchOver?'NEW MATCH':'NEXT ROUND')+'</button>':'<span class="player-pill">Round '+(g.players.reduce((n,x)=>n+x.tokens,0)+1)+'</span><span class="player-pill">First to '+(g.players.length===2?7:g.players.length===3?5:4)+' tokens</span>';
+ const pending={card:null,target:undefined};
+ $('miniBody').querySelectorAll('[data-lcard]').forEach(b=>b.onclick=()=>{
+  const c=+b.dataset.lcard;
+  if(p.hand.includes(7)&&(p.hand.includes(5)||p.hand.includes(6))&&c!==7){g.lastMessage='You must play the Countess when holding the King or Prince.';loveDraw();return;}
+  const needsTarget=[1,2,3,5,6].includes(c);
+  if(!needsTarget){lovePlay(c);return;}
+  const area=$('loveTargets');area.hidden=false;
+  area.querySelector('b').textContent=c===5?'Choose a player to discard and redraw':c===6?'Choose a player to trade hands with':'Choose a rival';
+  area.querySelectorAll('[data-ltarget]').forEach(t=>t.onclick=()=>{
+   const target=+t.dataset.ltarget;
+   if(c===1){$('loveGuess').hidden=false;$('loveGuess').querySelectorAll('[data-guess]').forEach(q=>q.onclick=()=>lovePlay(c,target,+q.dataset.guess));}
+   else lovePlay(c,target);
+  });
+ });
+ $('loveAgain')?.addEventListener('click',()=>{if(g.matchOver){mini.love=null;initLoveLetter();}else loveInitRound();});
+}
+
 // Search landing pages can deep-link directly into the selected game.
 (function(){
  const params=new URLSearchParams(window.location.search);
  const requested=params.get('game');
- const supported=new Set(['checkers','farkle','fruits','row','reflex','goose','memory','number','tap','quiz','potato','emoji','dice','target','uno','deal','chess','battleship']);
+ const supported=new Set(['loveletter','checkers','farkle','fruits','row','reflex','goose','memory','number','tap','quiz','potato','emoji','dice','target','uno','deal','chess','battleship']);
  if(requested&&supported.has(requested)){
    mode=1;
    if(requested==='farkle') screen('intro');
@@ -598,8 +756,8 @@ function checkersAI(){
   <h1 id="seo-title">AXR PLAY — Free Online Games</h1>
   <p>Welcome to AXR PLAY, a free collection of fun browser games. Play online without installing an app. Choose a solo game and challenge the computer, or pass the device to friends for local multiplayer.</p>
   <h2>Play free games online</h2>
-  <p>Explore dice games, board games, card games, puzzles, memory challenges, reflex games and party games. The collection includes Farkle, 5 Fruits, 5 in a Row, Reflex Race, Goose, Memory Match, Number Rush, Tap Blitz, Party Quiz, Hot Potato, Emoji Showdown, Dice Dash, Target 21, UNO, Monopoly Deal, Chess Battleship and Checkers.</p>
-  <nav class="game-link-directory" aria-label="Browse all AXR PLAY games"><h2>Browse all 17 games</h2><ul><li><a href="https://axrplay.pages.dev/games/farkle/">Farkle</a></li><li><a href="https://axrplay.pages.dev/games/fruits/">5 Fruits</a></li><li><a href="https://axrplay.pages.dev/games/row/">5 in a Row</a></li><li><a href="https://axrplay.pages.dev/games/reflex/">Reflex Race</a></li><li><a href="https://axrplay.pages.dev/games/goose/">Goose</a></li><li><a href="https://axrplay.pages.dev/games/memory/">Memory Match</a></li><li><a href="https://axrplay.pages.dev/games/number/">Number Rush</a></li><li><a href="https://axrplay.pages.dev/games/tap/">Tap Blitz</a></li><li><a href="https://axrplay.pages.dev/games/quiz/">Party Quiz</a></li><li><a href="https://axrplay.pages.dev/games/potato/">Hot Potato</a></li><li><a href="https://axrplay.pages.dev/games/emoji/">Emoji Showdown</a></li><li><a href="https://axrplay.pages.dev/games/dice/">Dice Dash</a></li><li><a href="https://axrplay.pages.dev/games/target/">Target 21</a></li><li><a href="https://axrplay.pages.dev/games/uno/">UNO</a></li><li><a href="https://axrplay.pages.dev/games/deal/">Monopoly Deal</a></li><li><a href="https://axrplay.pages.dev/games/chess/">Chess</a></li><li><a href="https://axrplay.pages.dev/games/battleship/">Battleship</a></li><li><a href="https://axrplay.pages.dev/games/checkers/">Checkers</a></li></ul></nav>
+  <p>Explore dice games, board games, card games, puzzles, memory challenges, reflex games and party games. The collection includes Farkle, 5 Fruits, 5 in a Row, Reflex Race, Goose, Memory Match, Number Rush, Tap Blitz, Party Quiz, Hot Potato, Emoji Showdown, Dice Dash, Target 21, UNO, Monopoly Deal, Chess, Battleship, Checkers and Love Letter.</p>
+  <nav class="game-link-directory" aria-label="Browse all AXR PLAY games"><h2>Browse all 19 games</h2><ul><li><a href="https://axrplay.pages.dev/games/farkle/">Farkle</a></li><li><a href="https://axrplay.pages.dev/games/fruits/">5 Fruits</a></li><li><a href="https://axrplay.pages.dev/games/row/">5 in a Row</a></li><li><a href="https://axrplay.pages.dev/games/reflex/">Reflex Race</a></li><li><a href="https://axrplay.pages.dev/games/goose/">Goose</a></li><li><a href="https://axrplay.pages.dev/games/memory/">Memory Match</a></li><li><a href="https://axrplay.pages.dev/games/number/">Number Rush</a></li><li><a href="https://axrplay.pages.dev/games/tap/">Tap Blitz</a></li><li><a href="https://axrplay.pages.dev/games/quiz/">Party Quiz</a></li><li><a href="https://axrplay.pages.dev/games/potato/">Hot Potato</a></li><li><a href="https://axrplay.pages.dev/games/emoji/">Emoji Showdown</a></li><li><a href="https://axrplay.pages.dev/games/dice/">Dice Dash</a></li><li><a href="https://axrplay.pages.dev/games/target/">Target 21</a></li><li><a href="https://axrplay.pages.dev/games/uno/">UNO</a></li><li><a href="https://axrplay.pages.dev/games/deal/">Monopoly Deal</a></li><li><a href="https://axrplay.pages.dev/games/chess/">Chess</a></li><li><a href="https://axrplay.pages.dev/games/battleship/">Battleship</a></li><li><a href="https://axrplay.pages.dev/games/checkers/">Checkers</a></li><li><a href="https://axrplay.pages.dev/games/loveletter/">Love Letter</a></li></ul></nav>
   <h2>Games for one, two, three or four players</h2>
   <p>AXR PLAY is designed for quick games with one player or a group. Solo modes use computer opponents in supported games. Multiplayer games support local pass-and-play where available. Open the game collection above, choose a player count and start playing.</p>
   <h2>Free browser games with no installation</h2>
@@ -612,5 +770,39 @@ function checkersAI(){
 .seo-directory p{margin:6px 0 12px}
 .seo-directory a{color:#176da2;font-weight:700}.game-link-directory{margin:18px 0 24px;padding:16px 18px;background:#f1f8fc;border:2px solid #d9edf8;border-radius:18px}.game-link-directory h2{margin:0 0 10px}.game-link-directory ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px 18px;list-style:none;padding:0;margin:0}.game-link-directory li{margin:0}.game-link-directory a{display:block;padding:8px 10px;background:#fff;border-radius:10px;text-decoration:none}.game-link-directory a:hover{text-decoration:underline;background:#e5f3fb}
 @media(max-width:600px){.seo-directory{margin-top:18px;padding:18px 16px}}
+
+/* Love Letter card table */
+.mini-game-loveletter{--love-rose:#e85e83}
+.mini-game-loveletter .mini-info{background:#fff0f4;color:#9e365a}
+.love-score{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:4px 0 12px}
+.love-token{background:#fff;border:2px solid #f4c6d3;border-radius:18px;padding:6px 10px;font-size:12px;font-weight:900;color:#9e365a}
+.love-token.current{background:#ffe0e9;border-color:#e85e83;box-shadow:0 2px 0 #e9a2b6}
+.love-token.out{opacity:.5;text-decoration:line-through}
+.love-table{background:linear-gradient(145deg,#fff7fa,#fce2eb);border:4px solid #eeb1c2;border-radius:24px;padding:14px;box-shadow:0 6px 0 #d9a1b3}
+.love-rivals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.love-player{display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;background:#fff;border:2px solid #f2cbd6;border-radius:12px;padding:8px 3px;text-align:center;font-size:11px;color:#8f4560;min-width:0}
+.love-player.active{border-color:#e85e83;background:#ffe6ee}
+.love-player.eliminated{opacity:.45;filter:grayscale(1)}
+.love-deck{display:flex;align-items:center;justify-content:center;gap:9px;margin:14px auto;background:#fff;width:max-content;border-radius:14px;padding:8px 18px;color:#9e365a;font-size:22px}
+.love-deck small{font-size:11px;font-weight:800}
+.love-message,.love-peek,.love-round-result{margin:10px 0;padding:12px;border-radius:14px;background:#fff;color:#85415a;font-weight:900;text-align:center}
+.love-peek{background:#fff3bd;color:#765b13}
+.love-round-result{background:#e7f7e9;color:#27733b}
+.love-next{font-size:12px;margin-top:4px}
+.love-hand-label{text-align:center;font-weight:1000;color:#9e365a;margin:14px 0 8px}
+.love-hand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.love-card{min-height:180px;border:3px solid #e9a8bc;border-radius:18px;background:linear-gradient(155deg,#fff,#ffeaf0);color:#74364e;padding:12px 9px;display:flex;flex-direction:column;align-items:center;gap:5px;box-shadow:0 4px 0 #d9a1b3}
+.love-card:disabled{opacity:.6}
+.love-card.princess{background:linear-gradient(155deg,#fff8df,#ffe7a7);border-color:#e7bd59}
+.love-number{font-size:13px;font-weight:1000;align-self:flex-start;background:#e85e83;color:#fff;border-radius:20px;padding:2px 8px}
+.love-icon{font-size:37px;line-height:1.1}
+.love-card b{font-size:17px}
+.love-card small{font-size:11px;line-height:1.25;font-weight:800}
+.love-hidden-hand{grid-column:1/-1;padding:24px;text-align:center;background:#fff;border-radius:15px;color:#9e4562;font-weight:900}
+.love-target-area,.love-guess-area{margin-top:12px;padding:12px;background:#fff;border-radius:15px;color:#8b3e58;text-align:center}
+.love-targets,.love-guesses{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:8px}
+.love-target{border-radius:20px;background:#e85e83;color:#fff;padding:9px 13px;font-weight:900}
+@media(max-width:420px){.love-rivals{grid-template-columns:repeat(2,minmax(0,1fr))}.love-card{min-height:170px;padding:9px 6px}.love-card small{font-size:10px}}
+
 </style>
 </body></html>
