@@ -472,7 +472,7 @@ function extraAI(){const x=mini.extra;if(x.id==='tictactoe'){let b=x.board,move=
  else if(x.id==='connect4'){let cols=[0,1,2,3,4,5,6].filter(c=>x.board[c]===0);if(cols.length){let c=cols[Math.floor(Math.random()*cols.length)];extraDrop(c,2)}}
  else if(x.id==='mancala'){let opts=[7,8,9,10,11,12].filter(i=>x.pits[i]>0);if(opts.length)extraSow(opts[Math.floor(Math.random()*opts.length)],2)}
 }
-function extraWinner(b,n){const dirs=n===3?[[1,0],[0,1],[1,1],[1,-1]]:[[1,0],[0,1],[1,1],[1,-1]];for(let i=0;i<b.length;i++)if(b[i]){let r=Math.floor(i/(n===3?3:7)),c=i%(n===3?3:7);for(const [dr,dc] of dirs){let ok=true;for(let k=1;k<4;k++){let rr=r+dr*k,cc=c+dc*k;if(rr<0||cc<0||rr>=(n===3?3:6)||cc>=(n===3?3:7)||b[rr*(n===3?3:7)+cc]!==b[i]){ok=false;break}}if(ok)return b[i]}}return 0}
+function extraWinner(b,n){const dirs=n===3?[[1,0],[0,1],[1,1],[1,-1]]:[[1,0],[0,1],[1,1],[1,-1]];for(let i=0;i<b.length;i++)if(b[i]){let r=Math.floor(i/(n===3?3:7)),c=i%(n===3?3:7);for(const [dr,dc] of dirs){let ok=true;for(let k=1;k<=(n===3?2:3);k++){let rr=r+dr*k,cc=c+dc*k;if(rr<0||cc<0||rr>=(n===3?3:6)||cc>=(n===3?3:7)||b[rr*(n===3?3:7)+cc]!==b[i]){ok=false;break}}if(ok)return b[i]}}return 0}
 function extraDrop(c,p){const x=mini.extra;for(let r=5;r>=0;r--){let i=r*7+c;if(!x.board[i]){x.board[i]=p;return i}}return -1}
 function extraSow(i,p){const x=mini.extra,stones=x.pits[i];x.pits[i]=0;let j=i;for(let k=0;k<stones;k++){j=(j+1)%14;if((p===1&&j===13)||(p===2&&j===6)){j=(j+1)%14}x.pits[j]++}if(p===1&&j>=0&&j<=5&&x.pits[j]===1&&x.pits[12-j]>0){x.pits[6]+=x.pits[12-j]+1;x.pits[12-j]=0;x.pits[j]=0}if(p===2&&j>=7&&j<=12&&x.pits[j]===1&&x.pits[12-j]>0){x.pits[13]+=x.pits[12-j]+1;x.pits[12-j]=0;x.pits[j]=0}x.turn=p===1?2:1}
 function extraAct(v){
@@ -485,7 +485,7 @@ function extraAct(v){
  if(id==='tug'){x.rope+=1;if(x.rope>=12)x.over=true;else if(mini.humanPlayers===1){setTimeout(()=>{if(!x.over){x.rope=Math.max(0,x.rope-(1+Math.floor(Math.random()*2)));drawExtra()}},300)}}
  if(id==='popit'){if(!x.board[v])return;x.board[v]=0;x.score++;if(x.board.every(v=>!v))x.over=true}
  if(id==='archery'){let drift=x.wind+(Math.floor(Math.random()*3)-1),hit=Math.max(0,10-Math.abs(drift));x.points+=hit;x.shots++;x.wind=Math.floor(Math.random()*5)-2;if(x.shots>=5)x.over=true}
- if(id==='dots'){if(x.edges.has(v))return;x.edges.add(v);let made=0;for(let r=0;r<3;r++)for(let c=0;c<3;c++){let top=r*3+c,bottom=9+r*3+c,left=18+r*4+c,right=left+1;if([top,bottom,left,right].every(e=>x.edges.has(e))&&!x.boxes[r*3+c]){x.boxes[r*3+c]=1;made++}}if(!made)x.turn=x.turn===1?2:1;if(x.edges.size>=24)x.over=true;if(x.turn===2&&!x.over){drawExtra();setTimeout(()=>{let open=Array.from({length:24},(_,i)=>i).filter(i=>!x.edges.has(i));if(open.length){let e=open[Math.floor(Math.random()*open.length)];extraAct(e)}},350);return}}
+ if(id==='dots'){if(x.edges.has(v))return;x.edges.add(v);let made=0;for(let r=0;r<3;r++)for(let c=0;c<3;c++){let top=r*3+c,bottom=9+r*3+c,left=12+r*4+c,right=left+1;if([top,bottom,left,right].every(e=>x.edges.has(e))&&!x.boxes[r*3+c]){x.boxes[r*3+c]=1;made++}}if(!made)x.turn=x.turn===1?2:1;if(x.edges.size>=24)x.over=true;if(x.turn===2&&!x.over){drawExtra();setTimeout(()=>{let open=Array.from({length:24},(_,i)=>i).filter(i=>!x.edges.has(i));if(open.length){let e=open[Math.floor(Math.random()*open.length)];extraAct(e)}},350);return}}
  if(id==='mancala'){if(x.turn===2)return;if(x.pits[v]<=0)return;extraSow(v,1);if(x.turn===2){drawExtra();setTimeout(()=>{if(!x.over){extraAI();drawExtra()}},400);return}}
  drawExtra();
 }
@@ -503,7 +503,6 @@ function drawExtra(){
  if(x.over){let result=id==='tictactoe'||id==='connect4'?(extraWinner(x.board,id==='tictactoe'?3:7)===1?'YOU WIN!':extraWinner(x.board,id==='tictactoe'?3:7)===2?'COMPUTER WINS!':'DRAW!'):id==='mathsprint'?'FINAL SCORE: '+x.score+'/100':id==='hangman'?(x.miss<6?'YOU GOT IT!':'WORD: '+x.word):id==='whack'?'FINAL SCORE: '+x.score:id==='tug'?'YOU WIN THE TUG!':id==='popit'?'ALL BUBBLES POPPED!':id==='archery'?'FINAL SCORE: '+x.points+'/50':id==='dots'?'BOXES CLAIMED: '+x.boxes.filter(Boolean).length+'/9':'MANCALA ROUND COMPLETE';miniInfo('🏆 '+result);html='<div class="extra-result">🏆 '+result+'</div>';actions='<button class="mini-btn" id="extraAgain">PLAY AGAIN</button>'; }
  $('miniBody').innerHTML=html;$('miniActions').innerHTML=actions;
  $('miniBody').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>extraAct(id==='tug'?'pull':id==='archery'?'shoot':id==='mathsprint'?+b.dataset.x:id==='hangman'?b.dataset.x:+b.dataset.x));
- if(id==='tug')$('miniBody').querySelector('[data-x="pull"]')?.addEventListener('click',()=>extraAct('pull'));
  if($('extraAgain'))$('extraAgain').onclick=()=>initArcadeExtra(id);
 }
 
