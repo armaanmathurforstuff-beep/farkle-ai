@@ -88,6 +88,18 @@
 .player-pill{border-radius:18px;background:#edf5f9;padding:8px 12px;font-weight:1000;color:#496b80}
 @media(max-width:420px){.mini-wrap{padding:12px}.fruit-grid{gap:5px}.goose-board{gap:4px}.goose-space{font-size:16px}}
 .uno-card{border:0;border-radius:12px;min-width:52px;min-height:78px;padding:8px 10px;color:white;font-weight:1000;font-size:15px;box-shadow:0 4px 0 #17263855;margin:4px}.uno-card.red{background:linear-gradient(145deg,#ff7777,#c91e36)}.uno-card.yellow{background:linear-gradient(145deg,#ffe77b,#d99a00);color:#332500}.uno-card.green{background:linear-gradient(145deg,#73d98b,#16834c)}.uno-card.blue{background:linear-gradient(145deg,#72c9ff,#1760c4)}.uno-card.wild{background:conic-gradient(#e84b56 0 25%,#f4d64b 0 50%,#39b96c 0 75%,#347ee5 0)}.uno-card:disabled{opacity:.45;transform:scale(.94)}#modalText{white-space:pre-line}
+
+/* Goose: proper winding board-game track */
+.goose-game-board{width:100%;max-width:690px;margin:12px auto;padding:clamp(8px,2vw,16px);border-radius:24px;background:linear-gradient(145deg,#e9f2e9,#d8e7dc);border:1px solid #c8dbcd;box-shadow:inset 0 2px #ffffffaa,0 8px 22px #254b3420}
+.goose-track{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:repeat(7,minmax(0,1fr));gap:clamp(3px,.8vw,7px);aspect-ratio:1.08;min-height:0}
+.goose-tile{position:relative;min-width:0;min-height:0;border-radius:clamp(7px,1.5vw,14px);background:linear-gradient(150deg,#fffef9,#f4f0e5);border:1px solid #d9d3c3;box-shadow:0 3px 0 #c9c2b2,0 5px 10px #324b3510;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:3px;overflow:hidden}
+.goose-tile.start{background:linear-gradient(145deg,#e0f7e7,#bfe8cd);border-color:#93cda6}.goose-tile.finish{background:linear-gradient(145deg,#fff0c1,#f5cf73);border-color:#dfb64f}.goose-tile.goose-bonus{background:linear-gradient(145deg,#e1f4ed,#c3e6d7);border-color:#a5d1bc}
+.goose-number{font-size:clamp(9px,1.8vw,14px);font-weight:1000;color:#627468;line-height:1}.goose-label{font-size:clamp(6px,1.15vw,9px);font-weight:1000;letter-spacing:.04em;color:#536b5a;line-height:1.1;text-align:center}.goose-tile.finish .goose-label{color:#875c12}.goose-pawns{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px;min-height:clamp(10px,2vw,17px)}
+.goose-token,.goose-player-dot{display:inline-block;width:clamp(9px,1.8vw,15px);height:clamp(9px,1.8vw,15px);border-radius:50%;border:2px solid #fff;box-shadow:0 1px 3px #182b3555}.goose-token.coral,.goose-player-dot.coral{background:#e85e58}.goose-token.blue,.goose-player-dot.blue{background:#4388d6}.goose-token.green,.goose-player-dot.green{background:#38a86d}.goose-token.gold,.goose-player-dot.gold{background:#e8ad35}
+.goose-center{grid-column:2/7;grid-row:2/7;border-radius:22px;background:radial-gradient(circle at 50% 35%,#fff 0,#f3f7ee 62%,#e4eee2 100%);border:1px solid #cbdccc;box-shadow:inset 0 2px 8px #fff,0 5px 15px #365d4420;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px;min-width:0}.goose-center-mark{font-size:clamp(15px,3vw,25px);font-weight:1000;letter-spacing:.13em;color:#355d49}.goose-center-mark b{color:#23845c}.goose-center-sub{font-size:clamp(7px,1.3vw,10px);letter-spacing:.2em;font-weight:900;color:#799080;margin-top:4px}.goose-center-die{font-size:clamp(24px,5vw,42px);font-weight:1000;color:#345a47;margin:clamp(5px,1.4vw,12px)}.goose-center-hint{font-size:clamp(8px,1.4vw,11px);letter-spacing:.13em;font-weight:1000;color:#6b8775}
+.goose-rules-strip{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:10px auto;max-width:690px}.goose-rules-strip span{background:#eff6f0;border:1px solid #dbe8dc;border-radius:999px;padding:7px 11px;font-size:clamp(10px,2vw,12px);font-weight:850;color:#4b6c55}.goose-player-card{display:inline-flex;align-items:center;gap:8px;background:#f3f7f9;border:1px solid #e0e9ee;border-radius:14px;padding:8px 11px;color:#405b70}.goose-player-card.active{background:#eaf6ed;border-color:#9acaa7;box-shadow:0 0 0 2px #d5ebda}.goose-player-card b,.goose-player-card small{display:block;text-align:left}.goose-player-card b{font-size:11px}.goose-player-card small{font-size:9px;color:#718696;font-weight:900;margin-top:2px}.goose-player-dot{width:13px;height:13px;flex:none}.goose-roll-btn{background:#287c57!important;box-shadow:0 3px 0 #1b5c40!important}
+@media(max-width:520px){.goose-game-board{padding:6px;border-radius:16px}.goose-track{gap:3px}.goose-tile{border-radius:7px;padding:2px}.goose-center{border-radius:14px}.goose-rules-strip{gap:5px}.goose-rules-strip span{padding:6px 8px}}
+
 /* AXR PLAY polish pass */
 :root{--sky:#edf5fb;--sky2:#dceaf4;--ink:#26384b;--navy:#263c61;--blue:#2878b9;--green:#32b85b;--gold:#f2bd35;--round:22px;--shadow:0 4px 0 #d6e4ee}
 body{background:#eaf2f8;color:#26384b;font-family:Nunito,'Baloo 2',system-ui,sans-serif}.app{max-width:1080px;background:#f4f8fc;box-shadow:0 0 42px #203c5712}.topbar{height:70px;border-bottom:1px solid #e3edf4;padding:10px 18px;position:sticky;top:0;z-index:20}.page-title{color:#233c59;border-bottom:1px solid #dce8f1;letter-spacing:.01em}
@@ -327,9 +339,44 @@ function rowTap(i){if(mini.over||mini.board[i]||(mini.humanPlayers===1&&mini.tur
 function initReflex(){mini.turn=0;mini.scores=Array(mini.players).fill(null);mini.waiting=false;mini.started=false;$('miniBody').innerHTML='<button class="reflex-pad" id="reflexPad">TAP TO START</button>';$('miniActions').innerHTML='<span class="player-pill">Players: '+mini.players+'</span><button class="mini-btn" id="reflexReset">RESET</button>';$('reflexReset').onclick=initReflex;miniInfo('Reaction race · Each player gets one turn');$('reflexPad').onclick=reflexTap}
 function reflexTap(){let pad=$('reflexPad');if(!mini.started){mini.started=true;mini.waiting=true;pad.className='reflex-pad ready';pad.textContent='WAIT FOR GREEN…';miniTimer=setTimeout(()=>{mini.waiting=false;mini.goAt=Date.now();pad.className='reflex-pad go';pad.textContent='TAP NOW!'},1000+Math.random()*2500);return}if(mini.waiting){clearTimeout(miniTimer);mini.waiting=false;pad.className='reflex-pad early';pad.textContent='TOO EARLY!';mini.scores[mini.turn]='False start';finishReflex();return}if(mini.goAt){let ms=Date.now()-mini.goAt;mini.scores[mini.turn]=ms;pad.className='reflex-pad';pad.textContent=ms+' ms';mini.goAt=null;finishReflex()}}
 function finishReflex(){mini.turn++;if(mini.turn>=mini.players){let valid=mini.scores.filter(x=>typeof x==='number'),best=valid.length?Math.min(...valid):0;miniInfo('Results: '+mini.scores.map((x,i)=>'P'+(i+1)+' '+(typeof x==='number'?x+' ms':x)).join(' · ')+(best?' · Fastest: '+best+' ms':''));$('miniActions').innerHTML='<button class="mini-btn" id="reflexAgain">RACE AGAIN</button>';$('reflexAgain').onclick=initReflex;return}mini.started=false;miniInfo('Player '+(mini.turn+1)+', tap to start your turn.');$('miniBody').innerHTML='<button class="reflex-pad" id="reflexPad">PLAYER '+(mini.turn+1)+' — TAP TO START</button>';$('reflexPad').onclick=reflexTap}
-function initGoose(){mini.pos=Array(mini.players===1?2:mini.players).fill(0);mini.turn=0;mini.over=false;drawGoose()}
-function drawGoose(){miniInfo('Player '+(mini.turn+1)+' turn · First to space 30 wins');$('miniBody').innerHTML='<div class="goose-board">'+Array.from({length:31},(_,i)=>'<div class="goose-space '+(i===30?'finish':'')+'">'+(i===30?'🏁':i+1)+(mini.pos.map((p,k)=>p===i?' '+['🔴','🔵','🟢','🟡'][k]:'').join(''))+'</div>').join('')+'</div>';$('miniActions').innerHTML=mini.pos.map((p,i)=>'<span class="player-pill">'+['🔴','🔵','🟢','🟡'][i]+' P'+(i+1)+': '+(p+1)+'</span>').join('')+'<button class="mini-btn" id="gooseRoll">🎲 ROLL</button>';$('gooseRoll').onclick=gooseRoll}
-function gooseRoll(){if(mini.over)return;let n=1+Math.floor(Math.random()*6);mini.pos[mini.turn]=Math.min(30,mini.pos[mini.turn]+n);if(mini.pos[mini.turn]>=30){mini.over=true;drawGoose();miniInfo((mini.turn===0?'Player 1':'Computer')+' wins the race!');$('miniActions').innerHTML+='<button class="mini-btn" id="gooseAgain">PLAY AGAIN</button>';$('gooseAgain').onclick=initGoose;return}mini.turn=(mini.turn+1)%mini.pos.length;if(mini.players===1&&mini.turn===1){let bot=1+Math.floor(Math.random()*6);mini.pos[1]=Math.min(30,mini.pos[1]+bot);if(mini.pos[1]>=30){mini.over=true;drawGoose();miniInfo('Computer wins the race!');$('miniActions').innerHTML+='<button class="mini-btn" id="gooseAgain">PLAY AGAIN</button>';$('gooseAgain').onclick=initGoose;return}mini.turn=0;miniInfo('Computer rolled '+bot+'. Your turn!')}drawGoose()}
+const GOOSE_PATH=[[0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[6,1],[6,2],[6,3],[6,4],[6,5],[6,6],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5],[0,4],[0,3],[0,2],[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[5,2],[5,3]];
+const GOOSE_SPACES=[5,9,14,18,23,27];
+function initGoose(){mini.pos=Array(mini.players===1?2:mini.players).fill(0);mini.turn=0;mini.over=false;mini.lastRoll=null;drawGoose()}
+function gooseName(i){return mini.players===1&&i===1?'COMPUTER':'PLAYER '+(i+1)}
+function drawGoose(){
+ const colors=['coral','blue','green','gold'];
+ const cells=GOOSE_PATH.map(([x,y],i)=>{
+  const tokens=mini.pos.map((p,k)=>p===i?'<span class="goose-token '+colors[k]+'" title="'+gooseName(k)+'"></span>':'').join('');
+  const special=GOOSE_SPACES.includes(i);
+  const label=i===0?'START':i===30?'FINISH':special?'GOOSE':String(i+1);
+  return '<div class="goose-tile '+(i===0?'start ': '')+(i===30?'finish ':'')+(special?'goose-bonus ':'')+'" style="grid-column:'+(x+1)+';grid-row:'+(y+1)+'"><span class="goose-number">'+(i+1)+'</span><span class="goose-label">'+label+'</span><span class="goose-pawns">'+tokens+'</span></div>';
+ }).join('');
+ const active=gooseName(mini.turn);
+ miniInfo(mini.over?'Race complete':active+' to roll · First to land exactly on FINISH wins');
+ $('miniBody').innerHTML='<section class="goose-game-board"><div class="goose-track">'+cells+'<div class="goose-center"><div class="goose-center-mark">AXR <b>GOOSE</b></div><div class="goose-center-sub">THE GREAT BOARD RACE</div><div class="goose-center-die">'+(mini.lastRoll||'🎲')+'</div><div class="goose-center-hint">'+(mini.over?'WINNER!':mini.lastRoll?'LAST ROLL':'ROLL TO MOVE')+'</div></div></div></section><div class="goose-rules-strip"><span>🎲 Roll 1–6</span><span>🪿 Goose spaces move you forward again</span><span>🏁 Exact roll to finish</span></div>';
+ $('miniActions').innerHTML=mini.pos.map((p,i)=>'<span class="goose-player-card '+(i===mini.turn&&!mini.over?'active':'')+'"><span class="goose-player-dot '+colors[i]+'"></span><span><b>'+gooseName(i)+'</b><small>SPACE '+(p+1)+' / 31</small></span></span>').join('')+(mini.over?'':'<button class="mini-btn goose-roll-btn" id="gooseRoll">🎲 ROLL DICE</button>')+(mini.over?'<button class="mini-btn" id="gooseAgain">PLAY AGAIN</button>':'');
+ if($('gooseRoll'))$('gooseRoll').onclick=gooseRoll;
+ if($('gooseAgain'))$('gooseAgain').onclick=initGoose;
+}
+function gooseMove(player,roll){
+ let next=mini.pos[player]+roll;
+ if(next>30)next=30-(next-30);
+ if(GOOSE_SPACES.includes(next)&&next<30){next+=roll;if(next>30)next=30-(next-30)}
+ mini.pos[player]=next;
+ return next>=30;
+}
+function gooseRoll(){
+ if(mini.over)return;
+ const player=mini.turn,n=1+Math.floor(Math.random()*6);mini.lastRoll=n;
+ if(gooseMove(player,n)){mini.over=true;drawGoose();miniInfo(gooseName(player)+' WINS THE RACE!');return}
+ mini.turn=(mini.turn+1)%mini.pos.length;
+ if(mini.players===1&&mini.turn===1){
+  const bot=1+Math.floor(Math.random()*6);mini.lastRoll=bot;
+  if(gooseMove(1,bot)){mini.over=true;drawGoose();miniInfo('COMPUTER WINS THE RACE!');return}
+  mini.turn=0;
+ }
+ drawGoose();
+}
 
 function initMemory(){let icons=['🍒','🍋','🍇','🍉','🥝','🍍','🍓','🍑'];mini.deck=[...icons,...icons].sort(()=>Math.random()-.5);mini.open=[];mini.matched=[];mini.moves=0;mini.lock=false;drawMemory()}
 function drawMemory(){miniInfo('Moves: '+mini.moves+' · Pairs: '+mini.matched.length+'/8');$('miniBody').innerHTML='<div class="fruit-grid">'+mini.deck.map((v,i)=>'<button class="fruit-cell" data-m="'+i+'">'+(mini.matched.includes(i)||mini.open.includes(i)?v:'❔')+'</button>').join('')+'</div>';$('miniBody').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>memoryFlip(+b.dataset.m));$('miniActions').innerHTML='<button class="mini-btn" id="memoryAgain">SHUFFLE</button>';$('memoryAgain').onclick=initMemory}
