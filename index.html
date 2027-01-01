@@ -964,13 +964,13 @@ function chessChooseAI(){
  const game=mini.chess;if(!game||game.game_over())return;
  mini.aiThinking=true;mini.chessError='Computer is studying the position…';mini.selected=null;drawChess();
  setTimeout(()=>{
-  if(!mini.chess||mini.chess.game_over()||mini.chess.turn()!=='b'){mini.aiThinking=false;drawChess();return}
+  if(mini.chess!==game||game.game_over()||game.turn()!=='b')return;
   let moves=game.moves({verbose:true});let best=-Infinity,choices=[];
   for(const m of moves){
    game.move(m);const score=-chessNegamax(game,1,-Infinity,Infinity);game.undo();
    if(score>best){best=score;choices=[m]}else if(score===best)choices.push(m);
   }
-  if(choices.length){let chosen;if(Math.random()<AI_SMART_MOVE_CHANCE)chosen=choices[Math.floor(Math.random()*choices.length)];else{const legal=game.moves({verbose:true});chosen=legal[Math.floor(Math.random()*legal.length)]}mini.selected=chosen.from;mini.chessError='🤖 BOT CHOSE '+chosen.from.toUpperCase()+' → '+chosen.to.toUpperCase()+' · WATCH THE HIGHLIGHT';drawChess();setTimeout(()=>{if(!mini.chess||mini.chess.game_over()||mini.chess.turn()!=='b')return;game.move({from:chosen.from,to:chosen.to,promotion:chosen.promotion||'q'});mini.aiThinking=false;mini.selected=null;mini.chessError='';drawChess()},1050)}else{mini.aiThinking=false;mini.selected=null;mini.chessError='';drawChess()}
+  if(choices.length){let chosen;if(Math.random()<AI_SMART_MOVE_CHANCE)chosen=choices[Math.floor(Math.random()*choices.length)];else{const legal=game.moves({verbose:true});chosen=legal[Math.floor(Math.random()*legal.length)]}mini.selected=chosen.from;mini.chessError='🤖 BOT CHOSE '+chosen.from.toUpperCase()+' → '+chosen.to.toUpperCase()+' · WATCH THE HIGHLIGHT';drawChess();setTimeout(()=>{if(mini.chess!==game||game.game_over()||game.turn()!=='b')return;game.move({from:chosen.from,to:chosen.to,promotion:chosen.promotion||'q'});mini.aiThinking=false;mini.selected=null;mini.chessError='';drawChess()},1050)}else{mini.aiThinking=false;mini.selected=null;mini.chessError='';drawChess()}
  },850+Math.floor(Math.random()*650));
 }
 function chessMakeMove(from,to,promotion){
@@ -1006,6 +1006,7 @@ function drawChess(){
  const targets=moves.map(m=>m.to),last=game.history({verbose:true}).slice(-1)[0];
  let status=game.in_checkmate()?'CHECKMATE — '+(turn==='w'?'BLACK':'WHITE')+' WINS':game.in_stalemate()?'DRAW — STALEMATE':game.in_draw()?'DRAW':(turn==='w'?'WHITE':'BLACK')+' TO MOVE'+(game.in_check()?' · CHECK':'')+(mini.humanPlayers===2?' · PASS DEVICE AFTER MOVE':'');
  if(mini.humanPlayers===1&&mini.aiThinking)status=mini.chessError||'🤖 COMPUTER THINKING…';
+ else if(mini.chessError)status=mini.chessError;
  else if(mini.humanPlayers===1&&turn==='b'&&!game.game_over())status='🤖 COMPUTER TO MOVE';
  else if(mini.humanPlayers===1&&turn==='w'&&!game.game_over())status='⭐ YOUR TURN';
  miniInfo(status);
@@ -1146,7 +1147,7 @@ function checkersAI(){
   const exposure=checkersMoves(b,1).filter(z=>z.capture).length;
   return {m,score:m.path.length*4+(p.k?2:0)+material-exposure*.25+Math.random()*.2};
  }).sort((a,b)=>b.score-a.score);
- const chosen=Math.random()<AI_SMART_MOVE_CHANCE?ranked[0].m:moves[Math.floor(Math.random()*moves.length)];g.aiAnimating=true;g.aiMessage='🤖 COMPUTER SELECTED '+chosen.from.map(v=>v+1).join(',')+' → '+chosen.path.map(p=>p.map(v=>v+1).join(',')).join(' → ');g.selected=chosen.from;g.moves=[chosen];drawCheckers();setTimeout(()=>{if(!mini.checkers||g.over||g.turn!==2)return;g.aiAnimating=false;g.aiMessage='';checkersApply(chosen)},1000);
+ const chosen=Math.random()<AI_SMART_MOVE_CHANCE?ranked[0].m:moves[Math.floor(Math.random()*moves.length)];g.aiAnimating=true;g.aiMessage='🤖 COMPUTER SELECTED '+chosen.from.map(v=>v+1).join(',')+' → '+chosen.path.map(p=>p.map(v=>v+1).join(',')).join(' → ');g.selected=chosen.from;g.moves=[chosen];drawCheckers();setTimeout(()=>{if(mini.checkers!==g||g.over||g.turn!==2)return;g.aiAnimating=false;g.aiMessage='';checkersApply(chosen)},1000);
 }
 
 
