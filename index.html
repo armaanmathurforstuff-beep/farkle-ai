@@ -1005,7 +1005,7 @@ function drawChess(){
  const board=game.board(),turn=game.turn(),moves=mini.selected?game.moves({square:mini.selected,verbose:true}):[];
  const targets=moves.map(m=>m.to),last=game.history({verbose:true}).slice(-1)[0];
  let status=game.in_checkmate()?'CHECKMATE — '+(turn==='w'?'BLACK':'WHITE')+' WINS':game.in_stalemate()?'DRAW — STALEMATE':game.in_draw()?'DRAW':(turn==='w'?'WHITE':'BLACK')+' TO MOVE'+(game.in_check()?' · CHECK':'')+(mini.humanPlayers===2?' · PASS DEVICE AFTER MOVE':'');
- if(mini.humanPlayers===1&&mini.aiThinking)status='🤖 COMPUTER THINKING…';
+ if(mini.humanPlayers===1&&mini.aiThinking)status=mini.chessError||'🤖 COMPUTER THINKING…';
  else if(mini.humanPlayers===1&&turn==='b'&&!game.game_over())status='🤖 COMPUTER TO MOVE';
  else if(mini.humanPlayers===1&&turn==='w'&&!game.game_over())status='⭐ YOUR TURN';
  miniInfo(status);
@@ -1104,7 +1104,7 @@ function drawCheckers(){
  const myCount=g.board.flat().filter(p=>p&&p.p===g.turn).length;
  const oppCount=g.board.flat().filter(p=>p&&p.p!==g.turn).length;
  if(!myCount||!legal.length){g.over=true;miniInfo((g.turn===1?'Black':'Red')+' wins!');}
- else miniInfo((g.turn===1?'🔴 RED':'⚫ BLACK')+' TO MOVE · '+(g.turn===1&&mini.humanPlayers===1?'YOUR TURN':mini.humanPlayers===1?'🤖 COMPUTER TURN': 'PASS DEVICE')+' · Captures are mandatory');
+ else miniInfo(g.aiAnimating&&g.aiMessage?g.aiMessage:(g.turn===1?'🔴 RED':'⚫ BLACK')+' TO MOVE · '+(g.turn===1&&mini.humanPlayers===1?'YOUR TURN':mini.humanPlayers===1?'🤖 COMPUTER TURN': 'PASS DEVICE')+' · Captures are mandatory');
  const dests=g.moves.map(m=>m.path[m.path.length-1].join(','));
  $('miniBody').innerHTML='<div class="checkers-legend"><span>🔴 Red</span><span>⚫ Black</span><span>♛ King</span></div><div class="checkers-board">'+g.board.map((row,y)=>row.map((p,x)=>{
   const dark=(x+y)%2===1,sel=g.selected&&g.selected[0]===y&&g.selected[1]===x,target=dests.includes(y+','+x);
@@ -1146,7 +1146,7 @@ function checkersAI(){
   const exposure=checkersMoves(b,1).filter(z=>z.capture).length;
   return {m,score:m.path.length*4+(p.k?2:0)+material-exposure*.25+Math.random()*.2};
  }).sort((a,b)=>b.score-a.score);
- const chosen=Math.random()<AI_SMART_MOVE_CHANCE?ranked[0].m:moves[Math.floor(Math.random()*moves.length)];g.aiAnimating=true;g.selected=chosen.from;g.moves=[chosen];miniInfo('🤖 COMPUTER IS MOVING '+chosen.from.map(v=>v+1).join(',')+' → '+chosen.path.map(p=>p.map(v=>v+1).join(',')).join(' → '));drawCheckers();setTimeout(()=>{if(!mini.checkers||g.over||g.turn!==2)return;g.aiAnimating=false;checkersApply(chosen)},1000);
+ const chosen=Math.random()<AI_SMART_MOVE_CHANCE?ranked[0].m:moves[Math.floor(Math.random()*moves.length)];g.aiAnimating=true;g.aiMessage='🤖 COMPUTER SELECTED '+chosen.from.map(v=>v+1).join(',')+' → '+chosen.path.map(p=>p.map(v=>v+1).join(',')).join(' → ');g.selected=chosen.from;g.moves=[chosen];drawCheckers();setTimeout(()=>{if(!mini.checkers||g.over||g.turn!==2)return;g.aiAnimating=false;g.aiMessage='';checkersApply(chosen)},1000);
 }
 
 
